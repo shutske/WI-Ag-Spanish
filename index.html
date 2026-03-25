@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>WI Ag Spanish — Farm Language Trainer</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2d5016">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="WI Ag Spanish">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <style>
+    :root {
+      --green-dark: #2d5016;
+      --green-mid: #4a7c28;
+      --green-light: #6ba33e;
+      --green-pale: #e8f2e0;
+      --cream: #faf8f0;
+      --brown: #5c3d2e;
+      --brown-light: #8b6f47;
+      --red-alert: #c0392b;
+      --orange-warn: #e67e22;
+      --blue-info: #2980b9;
+      --text-dark: #1a1a1a;
+      --text-mid: #4a4a4a;
+      --text-light: #7a7a7a;
+      --shadow: 0 2px 8px rgba(0,0,0,0.12);
+      --shadow-lg: 0 4px 16px rgba(0,0,0,0.15);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --max-width: 480px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--cream); color: var(--text-dark);
+      min-height: 100vh; overflow-x: hidden;
+    }
+    .app-container { max-width: var(--max-width); margin: 0 auto; min-height: 100vh; background: white; position: relative; box-shadow: var(--shadow-lg); }
+    .app-header { background: linear-gradient(135deg, var(--green-dark), var(--green-mid)); color: white; padding: 16px 20px; position: sticky; top: 0; z-index: 100; display: flex; align-items: center; gap: 12px; }
+    .app-header h1 { font-size: 18px; font-weight: 700; flex: 1; }
+    .app-header .subtitle { font-size: 11px; opacity: 0.85; font-weight: 400; }
+    .back-btn { background: rgba(255,255,255,0.2); border: none; color: white; width: 36px; height: 36px; border-radius: 50%; font-size: 18px; cursor: pointer; display: none; align-items: center; justify-content: center; transition: background 0.2s; }
+    .back-btn:hover { background: rgba(255,255,255,0.3); }
+    .back-btn.visible { display: flex; }
+    .search-toggle { background: rgba(255,255,255,0.2); border: none; color: white; width: 36px; height: 36px; border-radius: 50%; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .search-bar { background: var(--green-dark); padding: 0 20px 12px; display: none; }
+    .search-bar.active { display: block; }
+    .search-bar input { width: 100%; padding: 10px 16px; border: none; border-radius: 20px; font-size: 15px; outline: none; background: rgba(255,255,255,0.95); }
+    .screen { display: none; padding: 20px; padding-bottom: 80px; animation: fadeIn 0.25s ease; }
+    .screen.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .welcome-banner { background: linear-gradient(135deg, var(--green-pale), #d4e8c4); border-radius: var(--radius); padding: 24px 20px; margin-bottom: 24px; text-align: center; }
+    .welcome-banner .farm-icon { font-size: 48px; margin-bottom: 8px; }
+    .welcome-banner h2 { font-size: 20px; color: var(--green-dark); margin-bottom: 4px; }
+    .welcome-banner p { font-size: 13px; color: var(--text-mid); }
+    .section-title { font-size: 14px; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; padding-left: 4px; }
+    .module-card { background: white; border: 1px solid #e8e8e8; border-radius: var(--radius); padding: 20px; margin-bottom: 12px; box-shadow: var(--shadow); cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; display: flex; align-items: center; gap: 16px; }
+    .module-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+    .module-card:active { transform: scale(0.98); }
+    .module-card .icon-circle { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+    .module-card .card-content { flex: 1; }
+    .module-card .card-content h3 { font-size: 16px; margin-bottom: 2px; }
+    .module-card .card-content p { font-size: 12px; color: var(--text-light); }
+    .module-card .arrow { color: var(--text-light); font-size: 18px; }
+    .nav-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+    .nav-tile { background: white; border: 1px solid #e8e8e8; border-radius: var(--radius); padding: 20px 16px; text-align: center; cursor: pointer; box-shadow: var(--shadow); transition: transform 0.15s, box-shadow 0.15s; }
+    .nav-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+    .nav-tile:active { transform: scale(0.97); }
+    .nav-tile .tile-icon { font-size: 32px; margin-bottom: 8px; }
+    .nav-tile .tile-label { font-size: 13px; font-weight: 600; color: var(--text-dark); }
+    .nav-tile .tile-count { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+    .category-pills { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 16px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .category-pills::-webkit-scrollbar { display: none; }
+    .pill { background: var(--green-pale); color: var(--green-dark); border: 1px solid transparent; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: all 0.2s; }
+    .pill.active { background: var(--green-dark); color: white; }
+    .vocab-card { background: white; border: 1px solid #eee; border-radius: var(--radius-sm); padding: 12px 16px; margin-bottom: 8px; transition: all 0.2s; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .vocab-card:hover { border-color: var(--green-light); }
+    .vocab-card .vc-main { flex: 1; min-width: 0; cursor: pointer; }
+    .vocab-card .en { font-size: 15px; font-weight: 600; color: var(--text-dark); }
+    .vocab-card .es { font-size: 15px; color: var(--green-dark); margin-top: 1px; }
+    .vocab-card .phonetic { font-size: 12px; color: var(--brown-light); font-style: italic; margin-top: 3px; }
+    .vocab-card .note { font-size: 11px; color: var(--blue-info); margin-top: 4px; padding: 4px 8px; background: #eef6fc; border-radius: 6px; width: 100%; display: none; }
+    .vocab-card.expanded .note { display: block; }
+    .vocab-card .category-tag { display: inline-block; font-size: 9px; font-weight: 600; text-transform: uppercase; padding: 2px 6px; border-radius: 10px; letter-spacing: 0.5px; }
+    .speak-pill { display: inline-flex; align-items: center; gap: 3px; padding: 4px 10px; background: #e0f5d0; border: 1px solid #b8e0a0; border-radius: 14px; font-size: 11px; color: #2d6b12; cursor: pointer; white-space: nowrap; transition: background 0.15s; flex-shrink: 0; }
+    .speak-pill:hover { background: #c8edb0; }
+    .tag-equipment { background: #e8f0fe; color: #1a56db; }
+    .tag-animal { background: #fef3e2; color: #b45309; }
+    .tag-anatomy { background: #fce4ec; color: #c62828; }
+    .tag-supplies { background: #e8f5e9; color: #2e7d32; }
+    .tag-ppe { background: #fff3e0; color: #e65100; }
+    .tag-health { background: #fce4ec; color: #ad1457; }
+    .tag-facility { background: #e3f2fd; color: #1565c0; }
+    .tag-action { background: #f3e5f5; color: #7b1fa2; }
+    .tag-number { background: #f5f5f5; color: #555; }
+    .tag-time { background: #e8eaf6; color: #283593; }
+    .tag-weather { background: #e0f7fa; color: #00695c; }
+    .tag-color { background: #fce4ec; color: #880e4f; }
+    .tag-direction { background: #fff8e1; color: #f57f17; }
+    .tag-measurement { background: #ede7f6; color: #4527a0; }
+    .tag-crops { background: #e8f5e9; color: #1b5e20; }
+    .phrase-section-header { font-size: 16px; font-weight: 700; color: var(--green-dark); margin: 20px 0 12px; padding-bottom: 8px; border-bottom: 2px solid var(--green-pale); }
+    .phrase-card { background: white; border-left: 4px solid var(--green-light); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 12px 16px; margin-bottom: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); transition: all 0.2s; }
+    .phrase-card:hover { border-left-color: var(--green-dark); }
+    .phrase-card.safety { border-left-color: var(--red-alert); }
+    .phrase-card.problem { border-left-color: var(--orange-warn); }
+    .phrase-card .pc-row { display: flex; align-items: flex-start; gap: 8px; }
+    .phrase-card .pc-text { flex: 1; cursor: pointer; }
+    .phrase-card .en { font-size: 13px; font-weight: 500; }
+    .phrase-card .es { font-size: 13px; color: var(--green-dark); font-weight: 600; margin-top: 3px; }
+    .phrase-card .phonetic { font-size: 11px; color: var(--brown-light); font-style: italic; margin-top: 4px; padding: 4px 8px; background: #faf5ef; border-radius: 6px; display: none; }
+    .phrase-card .context { font-size: 11px; color: var(--text-light); margin-top: 4px; display: none; }
+    .phrase-card.expanded .phonetic, .phrase-card.expanded .context { display: block; }
+    .phrase-cat-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+    .phrase-cat-btn { display: flex; align-items: center; gap: 12px; background: white; border: 1px solid #e8e8e8; border-radius: var(--radius-sm); padding: 14px 16px; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.05); transition: all 0.15s; }
+    .phrase-cat-btn:hover { border-color: var(--green-light); background: var(--green-pale); }
+    .phrase-cat-btn .cat-icon { font-size: 24px; }
+    .phrase-cat-btn .cat-info { flex: 1; }
+    .phrase-cat-btn .cat-name { font-size: 14px; font-weight: 600; }
+    .phrase-cat-btn .cat-count { font-size: 11px; color: var(--text-light); }
+    .phrase-cat-btn .arrow { color: var(--text-light); }
+    .dialogue-header { text-align: center; padding: 20px 0; margin-bottom: 16px; }
+    .dialogue-header h2 { font-size: 18px; color: var(--green-dark); margin-bottom: 4px; }
+    .dialogue-header p { font-size: 13px; color: var(--text-mid); }
+    .dialogue-line { display: flex; gap: 10px; margin-bottom: 16px; animation: slideUp 0.3s ease; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    .dialogue-line .avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+    .dialogue-line.manager .avatar { background: #dbeafe; }
+    .dialogue-line.worker .avatar { background: #fef3c7; }
+    .dialogue-line .bubble { flex: 1; border-radius: var(--radius-sm); padding: 12px 14px; }
+    .dialogue-line.manager .bubble { background: #f0f7ff; }
+    .dialogue-line.worker .bubble { background: #fffbeb; }
+    .dialogue-line .bubble .speaker-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .dialogue-line.manager .speaker-label { color: var(--blue-info); }
+    .dialogue-line.worker .speaker-label { color: var(--orange-warn); }
+    .dialogue-line .bubble .en { font-size: 13px; color: var(--text-mid); }
+    .dialogue-line .bubble .es { font-size: 14px; font-weight: 600; color: var(--text-dark); margin-top: 2px; }
+    .dialogue-line .bubble .phonetic { font-size: 11px; color: var(--brown-light); font-style: italic; margin-top: 4px; }
+    .dialogue-controls { position: fixed; bottom: 68px; left: 50%; transform: translateX(-50%); width: calc(var(--max-width) - 40px); max-width: calc(var(--max-width) - 40px); display: flex; gap: 10px; z-index: 50; }
+    .dialogue-controls button { flex: 1; padding: 12px; border: none; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+    .btn-prev { background: #e8e8e8; color: var(--text-mid); }
+    .btn-next { background: var(--green-mid); color: white; }
+    .btn-next:hover { background: var(--green-dark); }
+    .dialogue-pick-card { background: white; border: 1px solid #e8e8e8; border-radius: var(--radius); padding: 20px; margin-bottom: 12px; box-shadow: var(--shadow); cursor: pointer; transition: all 0.15s; }
+    .dialogue-pick-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+    .dialogue-pick-card h3 { font-size: 15px; color: var(--green-dark); }
+    .dialogue-pick-card .context-text { font-size: 12px; color: var(--text-mid); margin-top: 4px; }
+    .dialogue-pick-card .line-count { font-size: 11px; color: var(--text-light); margin-top: 6px; }
+    .training-step { background: white; border-radius: var(--radius); padding: 20px; margin-bottom: 16px; box-shadow: var(--shadow); border-left: 4px solid var(--green-mid); }
+    .training-step .step-number { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; background: var(--green-mid); color: white; border-radius: 50%; font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+    .training-step .en { font-size: 14px; color: var(--text-mid); margin-bottom: 6px; }
+    .training-step .es { font-size: 15px; font-weight: 600; color: var(--green-dark); }
+    .training-step .visual-aid { font-size: 12px; color: var(--brown-light); margin-top: 10px; padding: 8px 12px; background: #faf5ef; border-radius: 6px; font-style: italic; }
+    .training-pick-card { background: white; border: 1px solid #e8e8e8; border-radius: var(--radius); padding: 20px; margin-bottom: 12px; box-shadow: var(--shadow); cursor: pointer; transition: all 0.15s; }
+    .training-pick-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+    .training-pick-card h3 { font-size: 15px; color: var(--green-dark); }
+    .training-pick-card .context-text { font-size: 12px; color: var(--text-mid); margin-top: 4px; }
+    .training-pick-card .step-count { font-size: 11px; color: var(--text-light); margin-top: 6px; }
+    .quiz-progress { display: flex; gap: 6px; margin-bottom: 20px; justify-content: center; flex-wrap: wrap; }
+    .quiz-dot { width: 10px; height: 10px; border-radius: 50%; background: #e0e0e0; transition: all 0.3s; }
+    .quiz-dot.current { background: var(--green-mid); transform: scale(1.3); }
+    .quiz-dot.correct { background: #27ae60; }
+    .quiz-dot.incorrect { background: var(--red-alert); }
+    .quiz-card { background: white; border-radius: var(--radius); padding: 28px 24px; box-shadow: var(--shadow-lg); text-align: center; margin-bottom: 16px; }
+    .quiz-card .quiz-type { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--green-mid); margin-bottom: 12px; }
+    .quiz-card .quiz-prompt { font-size: 17px; font-weight: 600; color: var(--text-dark); margin-bottom: 20px; line-height: 1.4; }
+    .quiz-card .quiz-hint { font-size: 13px; color: var(--brown-light); font-style: italic; margin-bottom: 16px; display: none; }
+    .quiz-card .quiz-hint.visible { display: block; }
+    .quiz-input { width: 100%; padding: 12px 16px; border: 2px solid #e0e0e0; border-radius: var(--radius-sm); font-size: 16px; text-align: center; outline: none; transition: border-color 0.2s; }
+    .quiz-input:focus { border-color: var(--green-mid); }
+    .quiz-options { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+    .quiz-option { padding: 14px 16px; border: 2px solid #e8e8e8; border-radius: var(--radius-sm); cursor: pointer; font-size: 14px; transition: all 0.2s; }
+    .quiz-option:hover { border-color: var(--green-light); background: var(--green-pale); }
+    .quiz-option.selected { border-color: var(--green-mid); background: var(--green-pale); }
+    .quiz-option.correct { border-color: #27ae60; background: #e8f8e8; }
+    .quiz-option.incorrect { border-color: var(--red-alert); background: #fde8e8; }
+    .quiz-sequence-items { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+    .quiz-seq-item { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 2px solid #e8e8e8; border-radius: var(--radius-sm); cursor: grab; font-size: 14px; background: white; transition: all 0.2s; user-select: none; }
+    .quiz-seq-item:active { cursor: grabbing; box-shadow: var(--shadow-lg); }
+    .quiz-seq-item .seq-num { width: 24px; height: 24px; border-radius: 50%; background: #e8e8e8; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+    .quiz-feedback { padding: 16px; border-radius: var(--radius-sm); margin-top: 16px; font-size: 14px; font-weight: 500; display: none; }
+    .quiz-feedback.visible { display: block; }
+    .quiz-feedback.correct { background: #e8f8e8; color: #1a7a3a; }
+    .quiz-feedback.incorrect { background: #fde8e8; color: var(--red-alert); }
+    .quiz-actions { display: flex; gap: 10px; margin-top: 16px; }
+    .btn { flex: 1; padding: 12px; border: none; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+    .btn-primary { background: var(--green-mid); color: white; }
+    .btn-primary:hover { background: var(--green-dark); }
+    .btn-secondary { background: #e8e8e8; color: var(--text-mid); }
+    .btn-hint { background: #fff3e0; color: var(--orange-warn); }
+    .quiz-score { text-align: center; padding: 40px 20px; }
+    .quiz-score .score-circle { width: 120px; height: 120px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 36px; font-weight: 800; }
+    .quiz-score .score-label { font-size: 12px; font-weight: 600; }
+    .culture-card { background: #fffbeb; border: 1px solid #fde68a; border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+    .culture-card h3 { font-size: 14px; color: var(--brown); margin-bottom: 6px; }
+    .culture-card p { font-size: 13px; color: var(--text-mid); line-height: 1.5; }
+    .quick-ref-results { max-height: 60vh; overflow-y: auto; }
+    .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: var(--max-width); background: white; border-top: 1px solid #e8e8e8; display: flex; z-index: 100; padding-bottom: env(safe-area-inset-bottom, 0); }
+    .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 8px 4px; cursor: pointer; transition: color 0.2s; border: none; background: none; color: var(--text-light); font-size: 10px; font-weight: 600; }
+    .nav-item.active { color: var(--green-mid); }
+    .nav-item .nav-icon { font-size: 22px; margin-bottom: 2px; }
+    .search-results { display: none; padding: 20px; padding-bottom: 80px; }
+    .search-results.active { display: block; }
+    .search-results .result-count { font-size: 12px; color: var(--text-light); margin-bottom: 12px; }
+    @media (max-width: 480px) { .app-container { box-shadow: none; } .dialogue-controls { width: calc(100% - 40px); } }
+    .text-center { text-align: center; }
+    .mt-12 { margin-top: 12px; }
+    .mt-20 { margin-top: 20px; }
+    .mb-16 { margin-bottom: 16px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+<div class="app-container" id="app">
+  <header class="app-header">
+    <button class="back-btn" id="backBtn" onclick="goBack()">&#8592;</button>
+    <div>
+      <h1 id="headerTitle">WI Ag Spanish</h1>
+      <div class="subtitle" id="headerSubtitle">Farm Language Trainer</div>
+    </div>
+    <button class="search-toggle" onclick="toggleSearch()">&#128269;</button>
+  </header>
+  <div class="search-bar" id="searchBar">
+    <input type="text" id="searchInput" placeholder="Search English or Spanish..." oninput="handleSearch(this.value)">
+  </div>
+  <div class="search-results" id="searchResults"></div>
+
+  <div class="screen active" id="screen-home">
+    <div class="welcome-banner">
+      <div class="farm-icon">&#127806;</div>
+      <h2>Wisconsin Dairy &amp; Crops</h2>
+      <p>Spanish for farm managers and operators</p>
+    </div>
+    <div class="section-title">Current Module</div>
+    <div class="module-card" onclick="navigateTo('module-menu')">
+      <div class="icon-circle" style="background:#dbeafe;">&#129371;</div>
+      <div class="card-content">
+        <h3>Dairy &amp; Specialty Crops</h3>
+        <p id="homeStats">Loading...</p>
+      </div>
+      <span class="arrow">&#8250;</span>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-module-menu">
+    <div class="section-title">Dairy &amp; Specialty Crops</div>
+    <div class="nav-grid">
+      <div class="nav-tile" onclick="navigateTo('vocabulary')">
+        <div class="tile-icon">&#128218;</div>
+        <div class="tile-label">Vocabulary</div>
+        <div class="tile-count" id="vocabCount">...</div>
+      </div>
+      <div class="nav-tile" onclick="navigateTo('phrases-menu')">
+        <div class="tile-icon">&#128172;</div>
+        <div class="tile-label">Phrases</div>
+        <div class="tile-count" id="phraseCount">...</div>
+      </div>
+      <div class="nav-tile" onclick="navigateTo('dialogues-menu')">
+        <div class="tile-icon">&#128483;</div>
+        <div class="tile-label">Dialogues</div>
+        <div class="tile-count" id="dialogueCount">...</div>
+      </div>
+      <div class="nav-tile" onclick="navigateTo('training-menu')">
+        <div class="tile-icon">&#128203;</div>
+        <div class="tile-label">Training Scripts</div>
+        <div class="tile-count" id="trainingCount">...</div>
+      </div>
+      <div class="nav-tile" onclick="navigateTo('quiz')">
+        <div class="tile-icon">&#9989;</div>
+        <div class="tile-label">Quiz</div>
+        <div class="tile-count" id="quizCount">...</div>
+      </div>
+      <div class="nav-tile" onclick="navigateTo('culture')">
+        <div class="tile-icon">&#127758;</div>
+        <div class="tile-label">Cultural Notes</div>
+        <div class="tile-count" id="cultureCount">...</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-vocabulary">
+    <div class="category-pills" id="categoryPills"></div>
+    <div id="vocabList"></div>
+  </div>
+
+  <div class="screen" id="screen-phrases-menu">
+    <div class="section-title">Phrase Categories</div>
+    <div class="phrase-cat-list" id="phraseCatList"></div>
+  </div>
+
+  <div class="screen" id="screen-phrases">
+    <div class="phrase-section-header" id="phraseSectionTitle"></div>
+    <div id="phraseList"></div>
+  </div>
+
+  <div class="screen" id="screen-dialogues-menu">
+    <div class="section-title">Practice Dialogues</div>
+    <div id="dialoguePickList"></div>
+  </div>
+
+  <div class="screen" id="screen-dialogue">
+    <div class="dialogue-header" id="dialogueHeader"></div>
+    <div id="dialogueLines"></div>
+    <div style="height:80px;"></div>
+    <div class="dialogue-controls" id="dialogueControls">
+      <button class="btn-prev" onclick="dialoguePrev()">&#8592; Previous</button>
+      <button class="btn-next" onclick="dialogueNext()">Next &#8594;</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-training-menu">
+    <div class="section-title">Training Scripts</div>
+    <p style="font-size:13px;color:var(--text-mid);margin-bottom:20px;">Bilingual step-by-step scripts to train your crew.</p>
+    <div id="trainingPickList"></div>
+  </div>
+
+  <div class="screen" id="screen-training">
+    <div class="section-title" id="trainingTitle"></div>
+    <p style="font-size:13px;color:var(--text-mid);margin-bottom:20px;" id="trainingDesc"></p>
+    <div id="trainingSteps"></div>
+  </div>
+
+  <div class="screen" id="screen-quiz">
+    <div class="quiz-progress" id="quizProgress"></div>
+    <div id="quizContent"></div>
+  </div>
+
+  <div class="screen" id="screen-culture">
+    <div class="section-title">Cultural Notes</div>
+    <p style="font-size:13px;color:var(--text-mid);margin-bottom:20px;">Understanding cultural context helps you communicate more effectively and build trust with your team.</p>
+    <div id="cultureList"></div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="navTo('home')" id="nav-home">
+      <span class="nav-icon">&#127968;</span>Home
+    </button>
+    <button class="nav-item" onclick="navTo('vocabulary')" id="nav-vocabulary">
+      <span class="nav-icon">&#128218;</span>Words
+    </button>
+    <button class="nav-item" onclick="navTo('phrases-menu')" id="nav-phrases-menu">
+      <span class="nav-icon">&#128172;</span>Phrases
+    </button>
+    <button class="nav-item" onclick="navTo('quiz')" id="nav-quiz">
+      <span class="nav-icon">&#9989;</span>Quiz
+    </button>
+    <button class="nav-item" onclick="navTo('quick-ref')" id="nav-quick-ref">
+      <span class="nav-icon">&#128269;</span>Quick Ref
+    </button>
+  </nav>
+</div>
+
+<script>
+
+// ============================================================
+// MODULE DATA — embedded directly, no external fetch
+// ============================================================
+const MODULE = {
+  module: {
+    id: "wi-dairy-crops-01",
+    title_en: "Wisconsin Dairy & Specialty Crops",
+    title_es: "Lecher\u00eda y Cultivos Especiales de Wisconsin",
+    description_en: "Essential vocabulary and phrases for dairy farm and specialty crop operations in Wisconsin.",
+    difficulty: "beginner",
+    estimated_time_minutes: 120,
+    sector: "dairy_and_crops"
+  },
+
+  core_vocabulary: [
+    {id:"v001",english:"milking machine",spanish:"m\u00e1quina de orde\u00f1o",phonetic:"MAH-kee-nah deh or-DEHN-yoh",category:"equipment"},
+    {id:"v002",english:"bulk tank",spanish:"tanque de enfriamiento",phonetic:"TAHN-keh deh ehn-free-ah-mee-EHN-toh",category:"equipment"},
+    {id:"v003",english:"pipeline",spanish:"tuber\u00eda",phonetic:"too-beh-REE-ah",category:"equipment"},
+    {id:"v004",english:"teat cups",spanish:"pezoneras",phonetic:"peh-soh-NEH-rahs",category:"equipment"},
+    {id:"v005",english:"pulsator",spanish:"pulsador",phonetic:"pool-sah-DOR",category:"equipment"},
+    {id:"v006",english:"vacuum pump",spanish:"bomba de vac\u00edo",phonetic:"BOHM-bah deh vah-SEE-oh",category:"equipment"},
+    {id:"v007",english:"milk filter",spanish:"filtro de leche",phonetic:"FEEL-troh deh LEH-cheh",category:"equipment"},
+    {id:"v008",english:"cooling tank",spanish:"tanque fr\u00edo",phonetic:"TAHN-keh FREE-oh",category:"equipment",note:"Also called tanque de enfriamiento"},
+    {id:"v009",english:"TMR mixer",spanish:"mezcladora de TMR",phonetic:"mehs-klah-DOH-rah deh teh-EH-meh-EH-reh",category:"equipment"},
+    {id:"v010",english:"skid loader",spanish:"minicargador",phonetic:"mee-nee-kar-gah-DOR",category:"equipment",note:"Also called Bobcat informally"},
+    {id:"v011",english:"tractor",spanish:"tractor",phonetic:"trahk-TOR",category:"equipment"},
+    {id:"v012",english:"scraper",spanish:"raspador",phonetic:"rahs-pah-DOR",category:"equipment"},
+    {id:"v013",english:"manure spreader",spanish:"esparcidor de esti\u00e9rcol",phonetic:"ehs-par-see-DOR deh ehs-tee-EHR-kol",category:"equipment"},
+    {id:"v014",english:"feed bunk",spanish:"comedero",phonetic:"koh-meh-DEH-roh",category:"equipment"},
+    {id:"v015",english:"water trough",spanish:"bebedero",phonetic:"beh-beh-DEH-roh",category:"equipment"},
+    {id:"v016",english:"head lock",spanish:"trampa de cabeza",phonetic:"TRAHM-pah deh kah-BEH-sah",category:"equipment"},
+    {id:"v017",english:"gate",spanish:"puerta / port\u00f3n",phonetic:"PWEHR-tah / por-TOHN",category:"equipment"},
+    {id:"v018",english:"fencing",spanish:"cerca",phonetic:"SEHR-kah",category:"equipment"},
+    {id:"v019",english:"milking unit",spanish:"unidad de orde\u00f1o",phonetic:"oo-nee-DAHD deh or-DEHN-yoh",category:"equipment"},
+    {id:"v020",english:"hose",spanish:"manguera",phonetic:"mahn-GEH-rah",category:"equipment"},
+    {id:"v021",english:"pressure washer",spanish:"hidrolavadora",phonetic:"ee-droh-lah-vah-DOH-rah",category:"equipment"},
+    {id:"v022",english:"feed wagon",spanish:"carro de alimento",phonetic:"KAH-rroh deh ah-lee-MEHN-toh",category:"equipment"},
+    {id:"v023",english:"wheelbarrow",spanish:"carretilla",phonetic:"kah-rreh-TEE-yah",category:"equipment"},
+    {id:"v024",english:"shovel",spanish:"pala",phonetic:"PAH-lah",category:"equipment"},
+    {id:"v025",english:"pitchfork",spanish:"horquilla",phonetic:"or-KEE-yah",category:"equipment"},
+    {id:"v026",english:"lock",spanish:"candado",phonetic:"kahn-DAH-doh",category:"equipment"},
+    {id:"v027",english:"key",spanish:"llave",phonetic:"YAH-veh",category:"equipment"},
+    {id:"v028",english:"light",spanish:"luz",phonetic:"loos",category:"equipment"},
+    {id:"v029",english:"switch",spanish:"interruptor",phonetic:"een-teh-roop-TOR",category:"equipment"},
+    {id:"v030",english:"plug",spanish:"enchufe",phonetic:"ehn-CHOO-feh",category:"equipment"},
+    {id:"v031",english:"wire / cable",spanish:"cable / alambre",phonetic:"KAH-bleh / ah-LAHM-breh",category:"equipment"},
+    {id:"v032",english:"wrench",spanish:"llave de tuercas",phonetic:"YAH-veh deh TWEHR-kahs",category:"equipment"},
+    {id:"v033",english:"tool",spanish:"herramienta",phonetic:"eh-rrah-mee-EHN-tah",category:"equipment"},
+    {id:"v034",english:"cow",spanish:"vaca",phonetic:"VAH-kah",category:"animal"},
+    {id:"v035",english:"heifer",spanish:"vaquilla / novilla",phonetic:"vah-KEE-yah / noh-VEE-yah",category:"animal",note:"Young female that hasn't calved yet"},
+    {id:"v036",english:"calf",spanish:"becerro / ternero",phonetic:"beh-SEH-rroh / tehr-NEH-roh",category:"animal"},
+    {id:"v037",english:"bull",spanish:"toro",phonetic:"TOH-roh",category:"animal"},
+    {id:"v038",english:"herd",spanish:"hato / manada",phonetic:"AH-toh / mah-NAH-dah",category:"animal"},
+    {id:"v039",english:"dry cow",spanish:"vaca seca",phonetic:"VAH-kah SEH-kah",category:"animal",note:"Cow not currently being milked"},
+    {id:"v040",english:"fresh cow",spanish:"vaca reci\u00e9n parida",phonetic:"VAH-kah reh-see-EHN pah-REE-dah",category:"animal"},
+    {id:"v041",english:"springer",spanish:"vaca pr\u00f3xima a parir",phonetic:"VAH-kah PROHK-see-mah ah pah-REER",category:"animal",note:"Close-up cow about to calve"},
+    {id:"v042",english:"steer",spanish:"novillo",phonetic:"noh-VEE-yoh",category:"animal"},
+    {id:"v043",english:"bull calf",spanish:"becerro macho",phonetic:"beh-SEH-rroh MAH-choh",category:"animal"},
+    {id:"v044",english:"heifer calf",spanish:"becerra",phonetic:"beh-SEH-rrah",category:"animal"},
+    {id:"v045",english:"udder",spanish:"ubre",phonetic:"OO-breh",category:"anatomy"},
+    {id:"v046",english:"teat",spanish:"pez\u00f3n",phonetic:"peh-SOHN",category:"anatomy"},
+    {id:"v047",english:"hoof",spanish:"pezu\u00f1a",phonetic:"peh-SOON-yah",category:"anatomy"},
+    {id:"v048",english:"hooves",spanish:"pezu\u00f1as",phonetic:"peh-SOON-yahs",category:"anatomy"},
+    {id:"v049",english:"leg",spanish:"pata / pierna",phonetic:"PAH-tah / pee-EHR-nah",category:"anatomy"},
+    {id:"v050",english:"tail",spanish:"cola",phonetic:"KOH-lah",category:"anatomy"},
+    {id:"v051",english:"eye",spanish:"ojo",phonetic:"OH-hoh",category:"anatomy"},
+    {id:"v052",english:"ear",spanish:"oreja",phonetic:"oh-REH-hah",category:"anatomy"},
+    {id:"v053",english:"mouth",spanish:"boca",phonetic:"BOH-kah",category:"anatomy"},
+    {id:"v054",english:"rumen",spanish:"rumen / panza",phonetic:"ROO-mehn / PAHN-sah",category:"anatomy"},
+    {id:"v055",english:"stomach",spanish:"est\u00f3mago",phonetic:"ehs-TOH-mah-goh",category:"anatomy"},
+    {id:"v056",english:"front left teat",spanish:"pez\u00f3n delantero izquierdo",phonetic:"peh-SOHN deh-lahn-TEH-roh ees-kee-EHR-doh",category:"anatomy"},
+    {id:"v057",english:"front right teat",spanish:"pez\u00f3n delantero derecho",phonetic:"peh-SOHN deh-lahn-TEH-roh deh-REH-choh",category:"anatomy"},
+    {id:"v058",english:"rear left teat",spanish:"pez\u00f3n trasero izquierdo",phonetic:"peh-SOHN trah-SEH-roh ees-kee-EHR-doh",category:"anatomy"},
+    {id:"v059",english:"rear right teat",spanish:"pez\u00f3n trasero derecho",phonetic:"peh-SOHN trah-SEH-roh deh-REH-choh",category:"anatomy"},
+    {id:"v060",english:"hide / skin",spanish:"cuero / piel",phonetic:"KWEH-roh / pee-EHL",category:"anatomy"},
+    {id:"v061",english:"mastitis",spanish:"mastitis",phonetic:"mahs-TEE-tees",category:"health"},
+    {id:"v062",english:"lameness",spanish:"cojera",phonetic:"koh-HEH-rah",category:"health"},
+    {id:"v063",english:"fever",spanish:"fiebre",phonetic:"fee-EH-breh",category:"health"},
+    {id:"v064",english:"diarrhea",spanish:"diarrea",phonetic:"dee-ah-RREH-ah",category:"health"},
+    {id:"v065",english:"pneumonia",spanish:"pulmon\u00eda / neumon\u00eda",phonetic:"pool-moh-NEE-ah",category:"health"},
+    {id:"v066",english:"ketosis",spanish:"cetosis",phonetic:"seh-TOH-sees",category:"health"},
+    {id:"v067",english:"displaced abomasum",spanish:"desplazamiento de abomaso",phonetic:"dehs-plah-sah-mee-EHN-toh deh ah-boh-MAH-soh",category:"health",note:"DA \u2014 a serious condition"},
+    {id:"v068",english:"milk fever",spanish:"fiebre de leche / hipocalcemia",phonetic:"fee-EH-breh deh LEH-cheh",category:"health"},
+    {id:"v069",english:"retained placenta",spanish:"placenta retenida",phonetic:"plah-SEHN-tah reh-teh-NEE-dah",category:"health"},
+    {id:"v070",english:"pinkeye",spanish:"ojo rosado / conjuntivitis",phonetic:"OH-hoh roh-SAH-doh",category:"health"},
+    {id:"v071",english:"abscess",spanish:"absceso",phonetic:"ahb-SEH-soh",category:"health"},
+    {id:"v072",english:"swelling",spanish:"hinchaz\u00f3n",phonetic:"een-chah-SOHN",category:"health"},
+    {id:"v073",english:"discharge",spanish:"secreci\u00f3n / descarga",phonetic:"seh-kreh-see-OHN",category:"health"},
+    {id:"v074",english:"dehydrated",spanish:"deshidratado/a",phonetic:"dehs-ee-drah-TAH-doh",category:"health"},
+    {id:"v075",english:"bloat",spanish:"timpanismo / hinchaz\u00f3n",phonetic:"teem-pah-NEES-moh",category:"health"},
+    {id:"v076",english:"infection",spanish:"infecci\u00f3n",phonetic:"een-fehk-see-OHN",category:"health"},
+    {id:"v077",english:"injury",spanish:"lesi\u00f3n / herida",phonetic:"leh-see-OHN / eh-REE-dah",category:"health"},
+    {id:"v078",english:"teat dip",spanish:"sellador de pezones",phonetic:"seh-yah-DOR deh peh-SOH-nehs",category:"supplies"},
+    {id:"v079",english:"iodine",spanish:"yodo",phonetic:"YOH-doh",category:"supplies"},
+    {id:"v080",english:"bedding",spanish:"cama",phonetic:"KAH-mah",category:"supplies"},
+    {id:"v081",english:"sand",spanish:"arena",phonetic:"ah-REH-nah",category:"supplies"},
+    {id:"v082",english:"straw",spanish:"paja",phonetic:"PAH-hah",category:"supplies"},
+    {id:"v083",english:"hay",spanish:"heno",phonetic:"EH-noh",category:"supplies"},
+    {id:"v084",english:"corn silage",spanish:"ensilaje de ma\u00edz",phonetic:"ehn-see-LAH-heh deh mah-EES",category:"supplies"},
+    {id:"v085",english:"haylage",spanish:"henilaje",phonetic:"eh-nee-LAH-heh",category:"supplies"},
+    {id:"v086",english:"grain",spanish:"grano",phonetic:"GRAH-noh",category:"supplies"},
+    {id:"v087",english:"mineral",spanish:"mineral",phonetic:"mee-neh-RAHL",category:"supplies"},
+    {id:"v088",english:"TMR (total mixed ration)",spanish:"raci\u00f3n totalmente mezclada",phonetic:"rrah-see-OHN toh-tahl-MEHN-teh mehs-KLAH-dah",category:"supplies"},
+    {id:"v089",english:"colostrum",spanish:"calostro",phonetic:"kah-LOHS-troh",category:"supplies"},
+    {id:"v090",english:"milk replacer",spanish:"sustituto de leche",phonetic:"soos-tee-TOO-toh deh LEH-cheh",category:"supplies"},
+    {id:"v091",english:"electrolytes",spanish:"electrolitos",phonetic:"eh-lehk-troh-LEE-tohs",category:"supplies"},
+    {id:"v092",english:"antibiotics",spanish:"antibi\u00f3ticos",phonetic:"ahn-tee-bee-OH-tee-kohs",category:"supplies"},
+    {id:"v093",english:"vaccine",spanish:"vacuna",phonetic:"vah-KOO-nah",category:"supplies"},
+    {id:"v094",english:"syringe",spanish:"jeringa",phonetic:"heh-REEN-gah",category:"supplies"},
+    {id:"v095",english:"needle",spanish:"aguja",phonetic:"ah-GOO-hah",category:"supplies"},
+    {id:"v096",english:"bolus",spanish:"bolo",phonetic:"BOH-loh",category:"supplies"},
+    {id:"v097",english:"magnet",spanish:"im\u00e1n",phonetic:"ee-MAHN",category:"supplies",note:"Cow magnet to prevent hardware disease"},
+    {id:"v098",english:"detergent",spanish:"detergente",phonetic:"deh-tehr-HEHN-teh",category:"supplies"},
+    {id:"v099",english:"acid rinse",spanish:"enjuague \u00e1cido",phonetic:"ehn-HWAH-geh AH-see-doh",category:"supplies"},
+    {id:"v100",english:"towel",spanish:"toalla",phonetic:"toh-AH-yah",category:"supplies"},
+    {id:"v101",english:"water",spanish:"agua",phonetic:"AH-gwah",category:"supplies"},
+    {id:"v102",english:"milk",spanish:"leche",phonetic:"LEH-cheh",category:"supplies"},
+    {id:"v103",english:"manure",spanish:"esti\u00e9rcol",phonetic:"ehs-tee-EHR-kol",category:"supplies"},
+    {id:"v104",english:"ear tag",spanish:"arete",phonetic:"ah-REH-teh",category:"supplies"},
+    {id:"v105",english:"halter",spanish:"cabestro",phonetic:"kah-BEHS-troh",category:"supplies"},
+    {id:"v106",english:"rope",spanish:"soga / cuerda",phonetic:"SOH-gah / KWEHR-dah",category:"supplies"},
+    {id:"v107",english:"bucket",spanish:"cubeta / balde",phonetic:"koo-BEH-tah / BAHL-deh",category:"supplies"},
+    {id:"v108",english:"thermometer",spanish:"term\u00f3metro",phonetic:"tehr-MOH-meh-troh",category:"supplies"},
+    {id:"v109",english:"scale",spanish:"b\u00e1scula",phonetic:"BAHS-koo-lah",category:"supplies"},
+    {id:"v110",english:"gloves",spanish:"guantes",phonetic:"GWAHN-tehs",category:"ppe"},
+    {id:"v111",english:"boots",spanish:"botas",phonetic:"BOH-tahs",category:"ppe"},
+    {id:"v112",english:"safety glasses",spanish:"lentes de seguridad",phonetic:"LEHN-tehs deh seh-goo-ree-DAHD",category:"ppe"},
+    {id:"v113",english:"ear protection",spanish:"protecci\u00f3n para o\u00eddos",phonetic:"proh-tehk-see-OHN PAH-rah oh-EE-dohs",category:"ppe"},
+    {id:"v114",english:"apron",spanish:"delantal",phonetic:"deh-lahn-TAHL",category:"ppe"},
+    {id:"v115",english:"hard hat",spanish:"casco",phonetic:"KAHS-koh",category:"ppe"},
+    {id:"v116",english:"face shield",spanish:"careta",phonetic:"kah-REH-tah",category:"ppe"},
+    {id:"v117",english:"respirator",spanish:"respirador",phonetic:"rehs-pee-rah-DOR",category:"ppe"},
+    {id:"v118",english:"coveralls",spanish:"overol",phonetic:"oh-veh-ROHL",category:"ppe"},
+    {id:"v119",english:"knee pads",spanish:"rodilleras",phonetic:"roh-dee-YEH-rahs",category:"ppe"},
+    {id:"v120",english:"milking parlor",spanish:"sala de orde\u00f1o",phonetic:"SAH-lah deh or-DEHN-yoh",category:"facility"},
+    {id:"v121",english:"holding pen",spanish:"corral de espera",phonetic:"koh-RRAHL deh ehs-PEH-rah",category:"facility"},
+    {id:"v122",english:"freestall barn",spanish:"establo de libre acceso",phonetic:"ehs-TAH-bloh deh LEE-breh ahk-SEH-soh",category:"facility"},
+    {id:"v123",english:"maternity pen",spanish:"corral de maternidad",phonetic:"koh-RRAHL deh mah-tehr-nee-DAHD",category:"facility"},
+    {id:"v124",english:"hospital pen",spanish:"corral de hospital",phonetic:"koh-RRAHL deh ohs-pee-TAHL",category:"facility"},
+    {id:"v125",english:"calf hutch",spanish:"caseta de becerro",phonetic:"kah-SEH-tah deh beh-SEH-rroh",category:"facility"},
+    {id:"v126",english:"feed alley",spanish:"pasillo de alimentaci\u00f3n",phonetic:"pah-SEE-yoh deh ah-lee-mehn-tah-see-OHN",category:"facility"},
+    {id:"v127",english:"manure pit",spanish:"fosa de esti\u00e9rcol",phonetic:"FOH-sah deh ehs-tee-EHR-kol",category:"facility"},
+    {id:"v128",english:"commodity shed",spanish:"bodega de insumos",phonetic:"boh-DEH-gah deh een-SOO-mohs",category:"facility"},
+    {id:"v129",english:"office",spanish:"oficina",phonetic:"oh-fee-SEE-nah",category:"facility"},
+    {id:"v130",english:"breakroom",spanish:"sala de descanso",phonetic:"SAH-lah deh dehs-KAHN-soh",category:"facility"},
+    {id:"v131",english:"bulk tank room",spanish:"cuarto del tanque",phonetic:"KWAHR-toh dehl TAHN-keh",category:"facility"},
+    {id:"v132",english:"parlor pit",spanish:"foso de la sala",phonetic:"FOH-soh deh lah SAH-lah",category:"facility"},
+    {id:"v133",english:"loading chute",spanish:"embarcadero",phonetic:"ehm-bar-kah-DEH-roh",category:"facility"},
+    {id:"v134",english:"barn",spanish:"establo / granero",phonetic:"ehs-TAH-bloh / grah-NEH-roh",category:"facility"},
+    {id:"v135",english:"to milk",spanish:"orde\u00f1ar",phonetic:"or-dehn-YAHR",category:"action"},
+    {id:"v136",english:"to feed",spanish:"alimentar / dar de comer",phonetic:"ah-lee-mehn-TAHR",category:"action"},
+    {id:"v137",english:"to clean",spanish:"limpiar",phonetic:"leem-pee-AHR",category:"action"},
+    {id:"v138",english:"to wash",spanish:"lavar",phonetic:"lah-VAHR",category:"action"},
+    {id:"v139",english:"to dry",spanish:"secar",phonetic:"seh-KAHR",category:"action"},
+    {id:"v140",english:"to dip",spanish:"sumergir / sellar",phonetic:"soo-mehr-HEER / seh-YAHR",category:"action"},
+    {id:"v141",english:"to strip",spanish:"despuntar",phonetic:"dehs-poon-TAHR",category:"action",note:"Stripping teats before milking"},
+    {id:"v142",english:"to attach",spanish:"conectar / poner",phonetic:"koh-nehk-TAHR / poh-NEHR",category:"action"},
+    {id:"v143",english:"to detach",spanish:"desconectar / quitar",phonetic:"dehs-koh-nehk-TAHR / kee-TAHR",category:"action"},
+    {id:"v144",english:"to push",spanish:"empujar",phonetic:"ehm-poo-HAHR",category:"action"},
+    {id:"v145",english:"to pull",spanish:"jalar",phonetic:"hah-LAHR",category:"action"},
+    {id:"v146",english:"to lift",spanish:"levantar",phonetic:"leh-vahn-TAHR",category:"action"},
+    {id:"v147",english:"to carry",spanish:"cargar / llevar",phonetic:"kahr-GAHR / yeh-VAHR",category:"action"},
+    {id:"v148",english:"to move",spanish:"mover",phonetic:"moh-VEHR",category:"action"},
+    {id:"v149",english:"to open",spanish:"abrir",phonetic:"ah-BREER",category:"action"},
+    {id:"v150",english:"to close",spanish:"cerrar",phonetic:"seh-RRAHR",category:"action"},
+    {id:"v151",english:"to turn on",spanish:"encender / prender",phonetic:"ehn-sehn-DEHR / prehn-DEHR",category:"action"},
+    {id:"v152",english:"to turn off",spanish:"apagar",phonetic:"ah-pah-GAHR",category:"action"},
+    {id:"v153",english:"to check",spanish:"revisar / checar",phonetic:"reh-vee-SAHR / cheh-KAHR",category:"action"},
+    {id:"v154",english:"to observe",spanish:"observar",phonetic:"ohb-sehr-VAHR",category:"action"},
+    {id:"v155",english:"to report",spanish:"reportar",phonetic:"reh-por-TAHR",category:"action"},
+    {id:"v156",english:"to call",spanish:"llamar",phonetic:"yah-MAHR",category:"action"},
+    {id:"v157",english:"to help",spanish:"ayudar",phonetic:"ah-yoo-DAHR",category:"action"},
+    {id:"v158",english:"to stop",spanish:"parar / detener",phonetic:"pah-RAHR / deh-teh-NEHR",category:"action"},
+    {id:"v159",english:"to wait",spanish:"esperar",phonetic:"ehs-peh-RAHR",category:"action"},
+    {id:"v160",english:"to hurry",spanish:"apurarse",phonetic:"ah-poo-RAHR-seh",category:"action"},
+    {id:"v161",english:"to repeat",spanish:"repetir",phonetic:"reh-peh-TEER",category:"action"},
+    {id:"v162",english:"to mix",spanish:"mezclar",phonetic:"mehs-KLAHR",category:"action"},
+    {id:"v163",english:"to scrape",spanish:"raspar",phonetic:"rahs-PAHR",category:"action"},
+    {id:"v164",english:"to bed (stalls)",spanish:"poner cama",phonetic:"poh-NEHR KAH-mah",category:"action"},
+    {id:"v165",english:"to vaccinate",spanish:"vacunar",phonetic:"vah-koo-NAHR",category:"action"},
+    {id:"v166",english:"to treat",spanish:"tratar / curar",phonetic:"trah-TAHR / koo-RAHR",category:"action"},
+    {id:"v167",english:"to breed",spanish:"inseminar / cruzar",phonetic:"een-seh-mee-NAHR",category:"action"},
+    {id:"v168",english:"to calve",spanish:"parir",phonetic:"pah-REER",category:"action"},
+    {id:"v169",english:"to sort",spanish:"separar / clasificar",phonetic:"seh-pah-RAHR",category:"action"},
+    {id:"v170",english:"to load",spanish:"cargar",phonetic:"kahr-GAHR",category:"action"},
+    {id:"v171",english:"to unload",spanish:"descargar",phonetic:"dehs-kahr-GAHR",category:"action"},
+    {id:"v172",english:"to weigh",spanish:"pesar",phonetic:"peh-SAHR",category:"action"},
+    {id:"v173",english:"one",spanish:"uno",phonetic:"OO-noh",category:"number"},
+    {id:"v174",english:"two",spanish:"dos",phonetic:"dohs",category:"number"},
+    {id:"v175",english:"three",spanish:"tres",phonetic:"trehs",category:"number"},
+    {id:"v176",english:"four",spanish:"cuatro",phonetic:"KWAH-troh",category:"number"},
+    {id:"v177",english:"five",spanish:"cinco",phonetic:"SEEN-koh",category:"number"},
+    {id:"v178",english:"six",spanish:"seis",phonetic:"SEH-ees",category:"number"},
+    {id:"v179",english:"seven",spanish:"siete",phonetic:"see-EH-teh",category:"number"},
+    {id:"v180",english:"eight",spanish:"ocho",phonetic:"OH-choh",category:"number"},
+    {id:"v181",english:"nine",spanish:"nueve",phonetic:"NWEH-veh",category:"number"},
+    {id:"v182",english:"ten",spanish:"diez",phonetic:"dee-EHS",category:"number"},
+    {id:"v183",english:"eleven",spanish:"once",phonetic:"OHN-seh",category:"number"},
+    {id:"v184",english:"twelve",spanish:"doce",phonetic:"DOH-seh",category:"number"},
+    {id:"v185",english:"thirteen",spanish:"trece",phonetic:"TREH-seh",category:"number"},
+    {id:"v186",english:"fourteen",spanish:"catorce",phonetic:"kah-TOR-seh",category:"number"},
+    {id:"v187",english:"fifteen",spanish:"quince",phonetic:"KEEN-seh",category:"number"},
+    {id:"v188",english:"sixteen",spanish:"diecis\u00e9is",phonetic:"dee-eh-see-SEH-ees",category:"number"},
+    {id:"v189",english:"seventeen",spanish:"diecisiete",phonetic:"dee-eh-see-see-EH-teh",category:"number"},
+    {id:"v190",english:"eighteen",spanish:"dieciocho",phonetic:"dee-eh-see-OH-choh",category:"number"},
+    {id:"v191",english:"nineteen",spanish:"diecinueve",phonetic:"dee-eh-see-NWEH-veh",category:"number"},
+    {id:"v192",english:"twenty",spanish:"veinte",phonetic:"VEHN-teh",category:"number"},
+    {id:"v193",english:"thirty",spanish:"treinta",phonetic:"TREHN-tah",category:"number"},
+    {id:"v194",english:"forty",spanish:"cuarenta",phonetic:"kwah-REHN-tah",category:"number"},
+    {id:"v195",english:"fifty",spanish:"cincuenta",phonetic:"seen-KWEHN-tah",category:"number"},
+    {id:"v196",english:"one hundred",spanish:"cien",phonetic:"see-EHN",category:"number"},
+    {id:"v197",english:"one thousand",spanish:"mil",phonetic:"meel",category:"number"},
+    {id:"v198",english:"first",spanish:"primero",phonetic:"pree-MEH-roh",category:"number"},
+    {id:"v199",english:"second",spanish:"segundo",phonetic:"seh-GOON-doh",category:"number"},
+    {id:"v200",english:"third",spanish:"tercero",phonetic:"tehr-SEH-roh",category:"number"},
+    {id:"v201",english:"fourth",spanish:"cuarto",phonetic:"KWAHR-toh",category:"number"},
+    {id:"v202",english:"fifth",spanish:"quinto",phonetic:"KEEN-toh",category:"number"},
+    {id:"v203",english:"sixth",spanish:"sexto",phonetic:"SEHKS-toh",category:"number"},
+    {id:"v204",english:"seventh",spanish:"s\u00e9ptimo",phonetic:"SEHP-tee-moh",category:"number"},
+    {id:"v205",english:"eighth",spanish:"octavo",phonetic:"ohk-TAH-voh",category:"number"},
+    {id:"v206",english:"ninth",spanish:"noveno",phonetic:"noh-VEH-noh",category:"number"},
+    {id:"v207",english:"tenth",spanish:"d\u00e9cimo",phonetic:"DEH-see-moh",category:"number"},
+    {id:"v208",english:"morning",spanish:"ma\u00f1ana",phonetic:"mah-NYAH-nah",category:"time"},
+    {id:"v209",english:"afternoon",spanish:"tarde",phonetic:"TAHR-deh",category:"time"},
+    {id:"v210",english:"evening",spanish:"noche (early)",phonetic:"NOH-cheh",category:"time"},
+    {id:"v211",english:"night",spanish:"noche",phonetic:"NOH-cheh",category:"time"},
+    {id:"v212",english:"today",spanish:"hoy",phonetic:"oy",category:"time"},
+    {id:"v213",english:"tomorrow",spanish:"ma\u00f1ana",phonetic:"mah-NYAH-nah",category:"time",note:"Same word as morning \u2014 context makes it clear"},
+    {id:"v214",english:"yesterday",spanish:"ayer",phonetic:"ah-YEHR",category:"time"},
+    {id:"v215",english:"now",spanish:"ahora",phonetic:"ah-OH-rah",category:"time"},
+    {id:"v216",english:"later",spanish:"m\u00e1s tarde / luego",phonetic:"mahs TAHR-deh / LWEH-goh",category:"time"},
+    {id:"v217",english:"soon",spanish:"pronto",phonetic:"PROHN-toh",category:"time"},
+    {id:"v218",english:"always",spanish:"siempre",phonetic:"see-EHM-preh",category:"time"},
+    {id:"v219",english:"never",spanish:"nunca",phonetic:"NOON-kah",category:"time"},
+    {id:"v220",english:"every day",spanish:"todos los d\u00edas",phonetic:"TOH-dohs lohs DEE-ahs",category:"time"},
+    {id:"v221",english:"this week",spanish:"esta semana",phonetic:"EHS-tah seh-MAH-nah",category:"time"},
+    {id:"v222",english:"hour",spanish:"hora",phonetic:"OH-rah",category:"time"},
+    {id:"v223",english:"minute",spanish:"minuto",phonetic:"mee-NOO-toh",category:"time"},
+    {id:"v224",english:"shift",spanish:"turno",phonetic:"TOOR-noh",category:"time"},
+    {id:"v225",english:"break time",spanish:"hora de descanso",phonetic:"OH-rah deh dehs-KAHN-soh",category:"time"},
+    {id:"v226",english:"hot",spanish:"caliente / caluroso",phonetic:"kah-lee-EHN-teh",category:"weather"},
+    {id:"v227",english:"cold",spanish:"fr\u00edo",phonetic:"FREE-oh",category:"weather"},
+    {id:"v228",english:"rain",spanish:"lluvia",phonetic:"YOO-vee-ah",category:"weather"},
+    {id:"v229",english:"snow",spanish:"nieve",phonetic:"nee-EH-veh",category:"weather"},
+    {id:"v230",english:"ice",spanish:"hielo",phonetic:"ee-EH-loh",category:"weather"},
+    {id:"v231",english:"wind",spanish:"viento",phonetic:"vee-EHN-toh",category:"weather"},
+    {id:"v232",english:"frost",spanish:"helada / escarcha",phonetic:"eh-LAH-dah",category:"weather"},
+    {id:"v233",english:"storm",spanish:"tormenta",phonetic:"tor-MEHN-tah",category:"weather"},
+    {id:"v234",english:"humid",spanish:"h\u00famedo",phonetic:"OO-meh-doh",category:"weather"},
+    {id:"v235",english:"dry (weather)",spanish:"seco",phonetic:"SEH-koh",category:"weather"},
+    {id:"v236",english:"temperature",spanish:"temperatura",phonetic:"tehm-peh-rah-TOO-rah",category:"weather"},
+    {id:"v237",english:"forecast",spanish:"pron\u00f3stico",phonetic:"proh-NOHS-tee-koh",category:"weather"},
+    {id:"v238",english:"heat stress",spanish:"estr\u00e9s por calor",phonetic:"ehs-TREHS por kah-LOR",category:"weather"},
+    {id:"v239",english:"wind chill",spanish:"sensaci\u00f3n t\u00e9rmica",phonetic:"sehn-sah-see-OHN TEHR-mee-kah",category:"weather"},
+    {id:"v240",english:"black",spanish:"negro/a",phonetic:"NEH-groh",category:"color"},
+    {id:"v241",english:"white",spanish:"blanco/a",phonetic:"BLAHN-koh",category:"color"},
+    {id:"v242",english:"red",spanish:"rojo/a",phonetic:"RROH-hoh",category:"color"},
+    {id:"v243",english:"brown",spanish:"caf\u00e9 / marr\u00f3n",phonetic:"kah-FEH / mah-RROHN",category:"color"},
+    {id:"v244",english:"spotted",spanish:"manchada / pintada",phonetic:"mahn-CHAH-dah",category:"color"},
+    {id:"v245",english:"Holstein",spanish:"Holstein",phonetic:"HOHL-stehn",category:"color",note:"Black and white dairy breed"},
+    {id:"v246",english:"Jersey",spanish:"Jersey",phonetic:"HEHR-see",category:"color",note:"Small brown dairy breed"},
+    {id:"v247",english:"mixed",spanish:"mezclada / cruzada",phonetic:"mehs-KLAH-dah",category:"color"},
+    {id:"v248",english:"yellow",spanish:"amarillo/a",phonetic:"ah-mah-REE-yoh",category:"color"},
+    {id:"v249",english:"left",spanish:"izquierda",phonetic:"ees-kee-EHR-dah",category:"direction"},
+    {id:"v250",english:"right",spanish:"derecha",phonetic:"deh-REH-chah",category:"direction"},
+    {id:"v251",english:"up",spanish:"arriba",phonetic:"ah-RREE-bah",category:"direction"},
+    {id:"v252",english:"down",spanish:"abajo",phonetic:"ah-BAH-hoh",category:"direction"},
+    {id:"v253",english:"forward",spanish:"adelante",phonetic:"ah-deh-LAHN-teh",category:"direction"},
+    {id:"v254",english:"back",spanish:"atr\u00e1s",phonetic:"ah-TRAHS",category:"direction"},
+    {id:"v255",english:"inside",spanish:"adentro",phonetic:"ah-DEHN-troh",category:"direction"},
+    {id:"v256",english:"outside",spanish:"afuera",phonetic:"ah-FWEH-rah",category:"direction"},
+    {id:"v257",english:"north",spanish:"norte",phonetic:"NOR-teh",category:"direction"},
+    {id:"v258",english:"south",spanish:"sur",phonetic:"soor",category:"direction"},
+    {id:"v259",english:"east",spanish:"este",phonetic:"EHS-teh",category:"direction"},
+    {id:"v260",english:"west",spanish:"oeste",phonetic:"oh-EHS-teh",category:"direction"},
+    {id:"v261",english:"here",spanish:"aqu\u00ed",phonetic:"ah-KEE",category:"direction"},
+    {id:"v262",english:"there",spanish:"all\u00ed / all\u00e1",phonetic:"ah-YEE / ah-YAH",category:"direction"},
+    {id:"v263",english:"this way",spanish:"por aqu\u00ed",phonetic:"por ah-KEE",category:"direction"},
+    {id:"v264",english:"that way",spanish:"por all\u00e1",phonetic:"por ah-YAH",category:"direction"},
+    {id:"v265",english:"gallon",spanish:"gal\u00f3n",phonetic:"gah-LOHN",category:"measurement"},
+    {id:"v266",english:"pound",spanish:"libra",phonetic:"LEE-brah",category:"measurement"},
+    {id:"v267",english:"ton",spanish:"tonelada",phonetic:"toh-neh-LAH-dah",category:"measurement"},
+    {id:"v268",english:"degrees",spanish:"grados",phonetic:"GRAH-dohs",category:"measurement"},
+    {id:"v269",english:"percent",spanish:"por ciento",phonetic:"por see-EHN-toh",category:"measurement"},
+    {id:"v270",english:"once",spanish:"una vez",phonetic:"OO-nah vehs",category:"measurement"},
+    {id:"v271",english:"twice",spanish:"dos veces",phonetic:"dohs VEH-sehs",category:"measurement"},
+    {id:"v272",english:"more",spanish:"m\u00e1s",phonetic:"mahs",category:"measurement"},
+    {id:"v273",english:"less",spanish:"menos",phonetic:"MEH-nohs",category:"measurement"},
+    {id:"v274",english:"enough",spanish:"suficiente",phonetic:"soo-fee-see-EHN-teh",category:"measurement"},
+    {id:"v275",english:"too much",spanish:"demasiado",phonetic:"deh-mah-see-AH-doh",category:"measurement"},
+    {id:"v276",english:"half",spanish:"mitad / medio",phonetic:"mee-TAHD / MEH-dee-oh",category:"measurement"},
+    {id:"v277",english:"full",spanish:"lleno/a",phonetic:"YEH-noh",category:"measurement"},
+    {id:"v278",english:"empty",spanish:"vac\u00edo/a",phonetic:"vah-SEE-oh",category:"measurement"},
+    {id:"v279",english:"cranberry",spanish:"ar\u00e1ndano rojo",phonetic:"ah-RAHN-dah-noh ROH-hoh",category:"crops"},
+    {id:"v280",english:"ginseng",spanish:"ginseng",phonetic:"HEEN-sehng",category:"crops"},
+    {id:"v281",english:"snap bean",spanish:"ejote",phonetic:"eh-HOH-teh",category:"crops"},
+    {id:"v282",english:"sweet corn",spanish:"elote / ma\u00edz dulce",phonetic:"eh-LOH-teh / mah-EES DOOL-seh",category:"crops"},
+    {id:"v283",english:"potato",spanish:"papa",phonetic:"PAH-pah",category:"crops"},
+    {id:"v284",english:"cabbage",spanish:"repollo / col",phonetic:"reh-POH-yoh / kol",category:"crops"},
+    {id:"v285",english:"onion",spanish:"cebolla",phonetic:"seh-BOH-yah",category:"crops"},
+    {id:"v286",english:"carrot",spanish:"zanahoria",phonetic:"sah-nah-OH-ree-ah",category:"crops"},
+    {id:"v287",english:"to plant",spanish:"plantar / sembrar",phonetic:"plahn-TAHR / sehm-BRAHR",category:"crops"},
+    {id:"v288",english:"to harvest",spanish:"cosechar",phonetic:"koh-seh-CHAHR",category:"crops"},
+    {id:"v289",english:"to weed",spanish:"desherbar",phonetic:"dehs-ehr-BAHR",category:"crops"},
+    {id:"v290",english:"to spray",spanish:"fumigar / rociar",phonetic:"foo-mee-GAHR / roh-see-AHR",category:"crops"},
+    {id:"v291",english:"to irrigate",spanish:"regar / irrigar",phonetic:"reh-GAHR / ee-rree-GAHR",category:"crops"},
+    {id:"v292",english:"to fertilize",spanish:"fertilizar / abonar",phonetic:"fehr-tee-lee-SAHR",category:"crops"},
+    {id:"v293",english:"row",spanish:"surco / hilera",phonetic:"SOOR-koh / ee-LEH-rah",category:"crops"},
+    {id:"v294",english:"bed (planting)",spanish:"cama de siembra",phonetic:"KAH-mah deh see-EHM-brah",category:"crops"},
+    {id:"v295",english:"field",spanish:"campo",phonetic:"KAHM-poh",category:"crops"},
+    {id:"v296",english:"greenhouse",spanish:"invernadero",phonetic:"een-vehr-nah-DEH-roh",category:"crops"},
+    {id:"v297",english:"pack shed",spanish:"empacadora",phonetic:"ehm-pah-kah-DOH-rah",category:"crops"},
+    {id:"v298",english:"seed",spanish:"semilla",phonetic:"seh-MEE-yah",category:"crops"},
+    {id:"v299",english:"root",spanish:"ra\u00edz",phonetic:"rah-EES",category:"crops"},
+    {id:"v300",english:"leaf",spanish:"hoja",phonetic:"OH-hah",category:"crops"},
+    {id:"v301",english:"weed (noun)",spanish:"hierba mala / maleza",phonetic:"ee-EHR-bah MAH-lah",category:"crops"},
+    {id:"v302",english:"soil",spanish:"tierra / suelo",phonetic:"tee-EH-rrah / SWEH-loh",category:"crops"},
+    {id:"v303",english:"fertilizer",spanish:"fertilizante / abono",phonetic:"fehr-tee-lee-SAHN-teh",category:"crops"},
+    {id:"v304",english:"pesticide",spanish:"pesticida",phonetic:"pehs-tee-SEE-dah",category:"crops"},
+    {id:"v305",english:"herbicide",spanish:"herbicida",phonetic:"ehr-bee-SEE-dah",category:"crops"},
+    {id:"v306",english:"bin / crate",spanish:"caja / contenedor",phonetic:"KAH-hah / kohn-teh-neh-DOR",category:"crops"},
+    {id:"v307",english:"irrigation",spanish:"riego",phonetic:"ree-EH-goh",category:"crops"},
+    {id:"v308",english:"trellis",spanish:"enrejado",phonetic:"ehn-reh-HAH-doh",category:"crops"},
+  ],
+
+  essential_phrases: {
+    greetings_and_basics: [
+      {english:"Good morning",spanish:"Buenos d\u00edas",phonetic:"BWEH-nohs DEE-ahs",context:"Start of shift greeting"},
+      {english:"Good afternoon",spanish:"Buenas tardes",phonetic:"BWEH-nahs TAHR-dehs",context:"Afternoon greeting"},
+      {english:"How are you?",spanish:"\u00bfC\u00f3mo est\u00e1s?",phonetic:"KOH-moh ehs-TAHS",context:"Informal - use with coworkers"},
+      {english:"How are you? (formal)",spanish:"\u00bfC\u00f3mo est\u00e1 usted?",phonetic:"KOH-moh ehs-TAH oos-TEHD",context:"Use with people you don't know well"},
+      {english:"See you tomorrow",spanish:"Hasta ma\u00f1ana",phonetic:"AHS-tah mah-NYAH-nah",context:"End of shift"},
+      {english:"Thank you",spanish:"Gracias",phonetic:"GRAH-see-ahs",context:""},
+      {english:"You're welcome",spanish:"De nada",phonetic:"deh NAH-dah",context:""},
+      {english:"Excuse me",spanish:"Disculpe / Con permiso",phonetic:"dees-KOOL-peh / kohn pehr-MEE-soh",context:""},
+      {english:"I need help",spanish:"Necesito ayuda",phonetic:"neh-seh-SEE-toh ah-YOO-dah",context:""},
+      {english:"Do you understand?",spanish:"\u00bfMe entiende?",phonetic:"meh ehn-tee-EHN-deh",context:""},
+      {english:"Say it again please",spanish:"Rep\u00edtalo, por favor",phonetic:"reh-PEE-tah-loh por fah-VOR",context:""},
+      {english:"More slowly please",spanish:"M\u00e1s despacio, por favor",phonetic:"mahs dehs-PAH-see-oh por fah-VOR",context:""},
+      {english:"My name is...",spanish:"Me llamo...",phonetic:"meh YAH-moh",context:""},
+      {english:"Nice to meet you",spanish:"Mucho gusto",phonetic:"MOO-choh GOOS-toh",context:""},
+      {english:"Welcome to the farm",spanish:"Bienvenido a la granja",phonetic:"bee-ehn-veh-NEE-doh ah lah GRAHN-hah",context:""},
+      {english:"How was your weekend?",spanish:"\u00bfC\u00f3mo estuvo tu fin de semana?",phonetic:"KOH-moh ehs-TOO-voh too feen deh seh-MAH-nah",context:"Good rapport builder"},
+      {english:"Yes",spanish:"S\u00ed",phonetic:"see",context:""},
+      {english:"No",spanish:"No",phonetic:"noh",context:""},
+      {english:"Please",spanish:"Por favor",phonetic:"por fah-VOR",context:""},
+      {english:"I don't understand",spanish:"No entiendo",phonetic:"noh ehn-tee-EHN-doh",context:""},
+      {english:"Can you show me?",spanish:"\u00bfMe puede mostrar?",phonetic:"meh PWEH-deh mohs-TRAHR",context:""},
+      {english:"One moment please",spanish:"Un momento, por favor",phonetic:"oon moh-MEHN-toh por fah-VOR",context:""},
+          {english:"Good night",spanish:"Buenas noches",phonetic:"BWEH-nahs NOH-chehs",context:"End of day"},
+      {english:"See you later",spanish:"Hasta luego",phonetic:"AHS-tah LWEH-goh",context:"Casual goodbye"},
+      {english:"How do you say...?",spanish:"¿Cómo se dice...?",phonetic:"KOH-moh seh DEE-seh",context:"Asking for a word"},
+      {english:"I speak a little Spanish",spanish:"Hablo un poco de español",phonetic:"AH-bloh oon POH-koh deh ehs-pahn-YOHL",context:"Showing effort"},
+      {english:"What is your phone number?",spanish:"¿Cuál es su número de teléfono?",phonetic:"kwahl ehs soo NOO-meh-roh deh teh-LEH-foh-noh",context:"Contact information"},
+      {english:"Where are you from?",spanish:"¿De dónde es usted?",phonetic:"deh DOHN-deh ehs oos-TEHD",context:"Getting to know workers"},
+      {english:"I will try to speak Spanish",spanish:"Voy a intentar hablar español",phonetic:"voy ah een-tehn-TAHR ah-BLAHR ehs-pahn-YOHL",context:"Building rapport"},
+      {english:"Let\'s go",spanish:"Vámonos",phonetic:"VAH-moh-nohs",context:"Starting work"},
+      {english:"Come with me",spanish:"Venga conmigo",phonetic:"VEHN-gah kohn-MEE-goh",context:"Leading someone"},
+      {english:"Wait here",spanish:"Espere aquí",phonetic:"ehs-PEH-reh ah-KEE",context:"Directing someone"},
+      {english:"Follow me",spanish:"Sígame",phonetic:"SEE-gah-meh",context:"Leading to a location"},
+      {english:"Do you have questions?",spanish:"¿Tiene preguntas?",phonetic:"tee-EH-neh preh-GOON-tahs",context:"Checking understanding"},
+      {english:"Tell me if you need anything",spanish:"Dígame si necesita algo",phonetic:"DEE-gah-meh see neh-seh-SEE-tah AHL-goh",context:"Offering support"},
+          {english:"Happy birthday",spanish:"Feliz cumpleaños",phonetic:"feh-LEES koom-pleh-AHN-yohs",context:"Building relationships"},
+      {english:"Have a good day",spanish:"Que le vaya bien",phonetic:"keh leh VAH-yah bee-EHN",context:"Parting words"},
+      {english:"Be careful driving home",spanish:"Tenga cuidado manejando a casa",phonetic:"TEHN-gah kwee-DAH-doh mah-neh-HAHN-doh ah KAH-sah",context:"End of shift care"},
+      {english:"It\'s nice weather today",spanish:"Hace buen tiempo hoy",phonetic:"AH-seh bwehn tee-EHM-poh oy",context:"Small talk"},
+      {english:"It\'s very cold this morning",spanish:"Hace mucho frío esta mañana",phonetic:"AH-seh MOO-choh FREE-oh EHS-tah mah-NYAH-nah",context:"Weather talk"},
+          {english:"Take care of yourself",spanish:"Cuídese",phonetic:"KWEE-deh-seh",context:"Caring farewell"},
+          {english:"See you on Monday",spanish:"Nos vemos el lunes",phonetic:"nohs VEH-mohs ehl LOO-nehs",context:"Weekend farewell"},
+    ],
+    pre_milking_routine: [
+      {english:"Bring the cows in",spanish:"Traiga las vacas",phonetic:"TRAH-ee-gah lahs VAH-kahs",context:"Start of milking"},
+      {english:"Push them forward",spanish:"Emp\u00fajalas hacia adelante",phonetic:"ehm-POO-hah-lahs AH-see-ah ah-deh-LAHN-teh",context:"Moving cows into parlor"},
+      {english:"Check the udder",spanish:"Revise la ubre",phonetic:"reh-VEE-seh lah OO-breh",context:""},
+      {english:"Strip each teat",spanish:"Despunte cada pez\u00f3n",phonetic:"dehs-POON-teh KAH-dah peh-SOHN",context:""},
+      {english:"Look for abnormal milk",spanish:"Busque leche anormal",phonetic:"BOOS-keh LEH-cheh ah-nor-MAHL",context:"Check for clots, blood, or watery milk"},
+      {english:"Dip the teats",spanish:"Selle los pezones",phonetic:"SEH-yeh lohs peh-SOH-nehs",context:"Pre-dip"},
+      {english:"Wipe with a clean towel",spanish:"Limpie con una toalla limpia",phonetic:"LEEM-pee-eh kohn OO-nah toh-AH-yah LEEM-pee-ah",context:"One towel per cow"},
+      {english:"Wait 30 seconds",spanish:"Espere treinta segundos",phonetic:"ehs-PEH-reh TREHN-tah seh-GOON-dohs",context:"Contact time for pre-dip"},
+      {english:"Make sure teats are clean and dry",spanish:"Aseg\u00farese de que los pezones est\u00e9n limpios y secos",phonetic:"ah-seh-GOO-reh-seh deh keh lohs peh-SOH-nehs ehs-TEHN LEEM-pee-ohs ee SEH-kohs",context:""},
+      {english:"Check for mastitis",spanish:"Revise si tiene mastitis",phonetic:"reh-VEE-seh see tee-EH-neh mahs-TEE-tees",context:""},
+      {english:"This cow is on the do-not-milk list",spanish:"Esta vaca est\u00e1 en la lista de no orde\u00f1ar",phonetic:"EHS-tah VAH-kah ehs-TAH ehn lah LEES-tah deh noh or-dehn-YAHR",context:"Treated cow"},
+      {english:"Mark this cow",spanish:"Marque esta vaca",phonetic:"MAHR-keh EHS-tah VAH-kah",context:""},
+      {english:"She was just treated",spanish:"Acaban de tratarla",phonetic:"ah-KAH-bahn deh trah-TAHR-lah",context:""},
+      {english:"Use one towel per cow",spanish:"Use una toalla por vaca",phonetic:"OO-seh OO-nah toh-AH-yah por VAH-kah",context:"Prevent spreading infection"},
+      {english:"Check the ear tag number",spanish:"Revise el n\u00famero de arete",phonetic:"reh-VEE-seh ehl NOO-meh-roh deh ah-REH-teh",context:""},
+          {english:"Bring the next group",spanish:"Traiga el siguiente grupo",phonetic:"TRAH-ee-gah ehl see-gee-EHN-teh GROO-poh",context:"Between groups"},
+      {english:"How many cows are in this group?",spanish:"¿Cuántas vacas hay en este grupo?",phonetic:"KWAHN-tahs VAH-kahs eye ehn EHS-teh GROO-poh",context:"Counting"},
+      {english:"Close the gate behind them",spanish:"Cierre la puerta detrás de ellas",phonetic:"see-EH-rreh lah PWEHR-tah deh-TRAHS deh EH-yahs",context:"Prevent cows from going back"},
+      {english:"This is a first-calf heifer — be gentle",spanish:"Esta es una vaquilla de primer parto — sea suave",phonetic:"EHS-tah ehs OO-nah vah-KEE-yah deh pree-MEHR PAHR-toh SEH-ah SWAH-veh",context:"First-time milkers are nervous"},
+      {english:"She has three teats — only milk three",spanish:"Ella tiene tres pezones — solo ordeñe tres",phonetic:"EH-yah tee-EH-neh trehs peh-SOH-nehs SOH-loh or-DEHN-yeh trehs",context:"Anatomical variation"},
+      {english:"Look at the board for the do-not-milk list",spanish:"Mire la pizarra para la lista de no ordeñar",phonetic:"MEE-reh lah pee-SAH-rrah PAH-rah lah LEES-tah deh noh or-dehn-YAHR",context:"Standard protocol"},
+      {english:"Keep the holding pen full",spanish:"Mantenga lleno el corral de espera",phonetic:"mahn-TEHN-gah YEH-noh ehl koh-RRAHL deh ehs-PEH-rah",context:"Maintain flow"},
+      {english:"The floor is slippery — be careful",spanish:"El piso está resbaloso — tenga cuidado",phonetic:"ehl PEE-soh ehs-TAH rehs-bah-LOH-soh TEHN-gah kwee-DAH-doh",context:"Safety reminder"},
+      {english:"Don\'t rush the cows",spanish:"No apure a las vacas",phonetic:"noh ah-POO-reh ah lahs VAH-kahs",context:"Calm handling"},
+      {english:"She\'s nervous — talk to her softly",spanish:"Está nerviosa — háblele suave",phonetic:"ehs-TAH nehr-vee-OH-sah AH-bleh-leh SWAH-veh",context:"Cow behavior"},
+          {english:"We start with the fresh cows first",spanish:"Empezamos con las vacas recién paridas primero",phonetic:"ehm-peh-SAH-mohs kohn lahs VAH-kahs reh-see-EHN pah-REE-dahs pree-MEH-roh",context:"Milking order"},
+      {english:"Count the cows in the holding pen",spanish:"Cuente las vacas en el corral de espera",phonetic:"KWEHN-teh lahs VAH-kahs ehn ehl koh-RRAHL deh ehs-PEH-rah",context:"Inventory check"},
+      {english:"One cow is missing",spanish:"Falta una vaca",phonetic:"FAHL-tah OO-nah VAH-kah",context:"Missing animal"},
+      {english:"She\'s hiding in the back of the barn",spanish:"Está escondida atrás del establo",phonetic:"ehs-TAH ehs-kohn-DEE-dah ah-TRAHS dehl ehs-TAH-bloh",context:"Locating a cow"},
+      {english:"Turn on the parlor lights",spanish:"Encienda las luces de la sala",phonetic:"ehn-see-EHN-dah lahs LOO-sehs deh lah SAH-lah",context:"Starting up"},
+    ],
+    attaching_units: [
+      {english:"Attach the unit now",spanish:"Conecte la unidad ahora",phonetic:"koh-NEHK-teh lah oo-nee-DAHD ah-OH-rah",context:""},
+      {english:"Make sure the teat cups are aligned",spanish:"Aseg\u00farese de que las pezoneras est\u00e9n alineadas",phonetic:"ah-seh-GOO-reh-seh deh keh lahs peh-soh-NEH-rahs ehs-TEHN ah-lee-neh-AH-dahs",context:""},
+      {english:"Don't let the unit fall",spanish:"No deje caer la unidad",phonetic:"noh DEH-heh kah-EHR lah oo-nee-DAHD",context:""},
+      {english:"Adjust the vacuum",spanish:"Ajuste el vac\u00edo",phonetic:"ah-HOOS-teh ehl vah-SEE-oh",context:""},
+      {english:"Watch for liner slips",spanish:"Fije si las pezoneras se resbalan",phonetic:"FEE-heh see lahs peh-soh-NEH-rahs seh rehs-BAH-lahn",context:"Can cause mastitis"},
+      {english:"This unit is not working",spanish:"Esta unidad no funciona",phonetic:"EHS-tah oo-nee-DAHD noh foon-see-OH-nah",context:""},
+      {english:"Change the liner",spanish:"Cambie la pezonera",phonetic:"KAHM-bee-eh lah peh-soh-NEH-rah",context:""},
+      {english:"The pulsator sounds wrong",spanish:"El pulsador suena mal",phonetic:"ehl pool-sah-DOR SWEH-nah mahl",context:""},
+      {english:"Check the vacuum level",spanish:"Revise el nivel de vac\u00edo",phonetic:"reh-VEE-seh ehl nee-VEHL deh vah-SEE-oh",context:""},
+      {english:"Milk flow is slow",spanish:"El flujo de leche est\u00e1 lento",phonetic:"ehl FLOO-hoh deh LEH-cheh ehs-TAH LEHN-toh",context:""},
+      {english:"She kicked the unit off",spanish:"Ella pate\u00f3 la unidad",phonetic:"EH-yah pah-teh-OH lah oo-nee-DAHD",context:""},
+      {english:"Be gentle with her",spanish:"Sea suave con ella",phonetic:"SEH-ah SWAH-veh kohn EH-yah",context:"Especially with heifers"},
+          {english:"The air is leaking",spanish:"Está entrando aire",phonetic:"ehs-TAH ehn-TRAHN-doh AH-ee-reh",context:"Air leak in unit"},
+      {english:"Tighten the connection",spanish:"Apriete la conexión",phonetic:"ah-pree-EH-teh lah koh-nehk-see-OHN",context:"Fix loose connection"},
+      {english:"The rubber is worn out",spanish:"La goma está gastada",phonetic:"lah GOH-mah ehs-TAH gahs-TAH-dah",context:"Liner wear"},
+      {english:"Replace this unit",spanish:"Reemplace esta unidad",phonetic:"reh-ehm-PLAH-seh EHS-tah oo-nee-DAHD",context:"Equipment swap"},
+      {english:"She milked out fast",spanish:"Se ordeñó rápido",phonetic:"seh or-dehn-YOH RRAH-pee-doh",context:"Quick milker"},
+      {english:"Wait for her to let down",spanish:"Espere a que baje la leche",phonetic:"ehs-PEH-reh ah keh BAH-heh lah LEH-cheh",context:"Milk letdown"},
+      {english:"Don\'t overmilk her",spanish:"No la sobreordeñe",phonetic:"noh lah soh-breh-or-DEHN-yeh",context:"Teat damage prevention"},
+      {english:"Check if milk is still flowing",spanish:"Fije si todavía está saliendo leche",phonetic:"FEE-heh see toh-dah-VEE-ah ehs-TAH sah-lee-EHN-doh LEH-cheh",context:"End of milking check"},
+          {english:"Check the hose for cracks",spanish:"Revise la manguera por grietas",phonetic:"reh-VEE-seh lah mahn-GEH-rah por gree-EH-tahs",context:"Equipment check"},
+          {english:"Hand milk this cow",spanish:"Ordeñe esta vaca a mano",phonetic:"or-DEHN-yeh EHS-tah VAH-kah ah MAH-noh",context:"Manual milking needed"},
+    ],
+    post_milking: [
+      {english:"Dip the teats after milking",spanish:"Selle los pezones despu\u00e9s de orde\u00f1ar",phonetic:"SEH-yeh lohs peh-SOH-nehs dehs-PWEHS deh or-dehn-YAHR",context:"Post-dip"},
+      {english:"Use the blue dip",spanish:"Use el sellador azul",phonetic:"OO-seh ehl seh-yah-DOR ah-SOOL",context:""},
+      {english:"Let her go",spanish:"D\u00e9jela ir",phonetic:"DEH-heh-lah eer",context:"Release cow from parlor"},
+      {english:"Move her to the holding pen",spanish:"Mu\u00e9vala al corral de espera",phonetic:"MWEH-vah-lah ahl koh-RRAHL deh ehs-PEH-rah",context:""},
+      {english:"Record the milk weight",spanish:"Registre el peso de la leche",phonetic:"reh-HEES-treh ehl PEH-soh deh lah LEH-cheh",context:""},
+      {english:"Check the bulk tank temperature",spanish:"Revise la temperatura del tanque",phonetic:"reh-VEE-seh lah tehm-peh-rah-TOO-rah dehl TAHN-keh",context:"Must be below 45\u00b0F"},
+      {english:"The pipeline needs rinsing",spanish:"La tuber\u00eda necesita enjuague",phonetic:"lah too-beh-REE-ah neh-seh-SEE-tah ehn-HWAH-geh",context:""},
+      {english:"Run the wash cycle",spanish:"Corra el ciclo de lavado",phonetic:"KOH-rrah ehl SEE-kloh deh lah-VAH-doh",context:""},
+      {english:"Check the filter",spanish:"Revise el filtro",phonetic:"reh-VEE-seh ehl FEEL-troh",context:""},
+      {english:"Dump this milk \u2014 she's on antibiotics",spanish:"Tire esta leche \u2014 est\u00e1 con antibi\u00f3ticos",phonetic:"TEE-reh EHS-tah LEH-cheh ehs-TAH kohn ahn-tee-bee-OH-tee-kohs",context:"Critical food safety"},
+      {english:"How many cows did we milk?",spanish:"\u00bfCu\u00e1ntas vacas orde\u00f1amos?",phonetic:"KWAHN-tahs VAH-kahs or-dehn-YAH-mohs",context:""},
+      {english:"Clean the parlor floor",spanish:"Limpie el piso de la sala",phonetic:"LEEM-pee-eh ehl PEE-soh deh lah SAH-lah",context:""},
+          {english:"Rinse the units between cows",spanish:"Enjuague las unidades entre vacas",phonetic:"ehn-HWAH-geh lahs oo-nee-DAH-dehs EHN-treh VAH-kahs",context:"Hygiene protocol"},
+      {english:"The milk looks normal",spanish:"La leche se ve normal",phonetic:"lah LEH-cheh seh veh nor-MAHL",context:"Good observation"},
+      {english:"How many pounds per cow?",spanish:"¿Cuántas libras por vaca?",phonetic:"KWAHN-tahs LEE-brahs por VAH-kah",context:"Production tracking"},
+      {english:"We need to cool the milk faster",spanish:"Necesitamos enfriar la leche más rápido",phonetic:"neh-seh-see-TAH-mohs ehn-free-AHR lah LEH-cheh mahs RRAH-pee-doh",context:"Temperature control"},
+      {english:"The tank is almost full",spanish:"El tanque está casi lleno",phonetic:"ehl TAHN-keh ehs-TAH KAH-see YEH-noh",context:"Capacity alert"},
+      {english:"The milk truck is coming tomorrow",spanish:"La pipa viene mañana",phonetic:"lah PEE-pah vee-EH-neh mah-NYAH-nah",context:"Pickup schedule"},
+      {english:"Sweep the parlor floor",spanish:"Barra el piso de la sala",phonetic:"BAH-rrah ehl PEE-soh deh lah SAH-lah",context:"End of milking cleanup"},
+      {english:"Make sure everything is clean for next milking",spanish:"Asegúrese de que todo esté limpio para el próximo ordeño",phonetic:"ah-seh-GOO-reh-seh deh keh TOH-doh ehs-TEH LEEM-pee-oh PAH-rah ehl PROHK-see-moh or-DEHN-yoh",context:"Quality standard"},
+          {english:"Write the total in the log",spanish:"Escriba el total en el registro",phonetic:"ehs-KREE-bah ehl toh-TAHL ehn ehl reh-HEES-troh",context:"Record keeping"},
+          {english:"Good milking today",spanish:"Buen ordeño hoy",phonetic:"bwehn or-DEHN-yoh oy",context:"End of milking"},
+    ],
+    herd_health: [
+      {english:"This cow is sick",spanish:"Esta vaca est\u00e1 enferma",phonetic:"EHS-tah VAH-kah ehs-TAH ehn-FEHR-mah",context:""},
+      {english:"She has a fever",spanish:"Ella tiene fiebre",phonetic:"EH-yah tee-EH-neh fee-EH-breh",context:""},
+      {english:"Check her temperature",spanish:"T\u00f3mele la temperatura",phonetic:"TOH-meh-leh lah tehm-peh-rah-TOO-rah",context:""},
+      {english:"She's not eating",spanish:"No est\u00e1 comiendo",phonetic:"noh ehs-TAH koh-mee-EHN-doh",context:""},
+      {english:"She's limping",spanish:"Est\u00e1 cojeando",phonetic:"ehs-TAH koh-heh-AHN-doh",context:""},
+      {english:"Look at her left rear hoof",spanish:"Mire su pezu\u00f1a trasera izquierda",phonetic:"MEE-reh soo peh-SOON-yah trah-SEH-rah ees-kee-EHR-dah",context:""},
+      {english:"Her udder is swollen",spanish:"Su ubre est\u00e1 hinchada",phonetic:"soo OO-breh ehs-TAH een-CHAH-dah",context:""},
+      {english:"I see blood in the milk",spanish:"Veo sangre en la leche",phonetic:"VEH-oh SAHN-greh ehn lah LEH-cheh",context:""},
+      {english:"Call the veterinarian",spanish:"Llame al veterinario",phonetic:"YAH-meh ahl veh-teh-ree-NAH-ree-oh",context:""},
+      {english:"Give her this medicine",spanish:"D\u00e9le esta medicina",phonetic:"DEH-leh EHS-tah meh-dee-SEE-nah",context:""},
+      {english:"She needs antibiotics",spanish:"Necesita antibi\u00f3ticos",phonetic:"neh-seh-SEE-tah ahn-tee-bee-OH-tee-kohs",context:""},
+      {english:"Isolate this cow",spanish:"A\u00edsle esta vaca",phonetic:"ah-EES-leh EHS-tah VAH-kah",context:""},
+      {english:"Move her to the hospital pen",spanish:"Mu\u00e9vala al corral de hospital",phonetic:"MWEH-vah-lah ahl koh-RRAHL deh ohs-pee-TAHL",context:""},
+      {english:"She's due to calve soon",spanish:"Est\u00e1 por parir pronto",phonetic:"ehs-TAH por pah-REER PROHN-toh",context:""},
+      {english:"Watch her tonight",spanish:"Vig\u00edlela esta noche",phonetic:"vee-HEE-leh-lah EHS-tah NOH-cheh",context:""},
+      {english:"The calf is not nursing",spanish:"El becerro no est\u00e1 mamando",phonetic:"ehl beh-SEH-rroh noh ehs-TAH mah-MAHN-doh",context:""},
+      {english:"Mix the milk replacer",spanish:"Mezcle el sustituto de leche",phonetic:"MEHS-kleh ehl soos-tee-TOO-toh deh LEH-cheh",context:""},
+      {english:"Feed the calves twice a day",spanish:"Alimente a los becerros dos veces al d\u00eda",phonetic:"ah-lee-MEHN-teh ah lohs beh-SEH-rrohs dohs VEH-sehs ahl DEE-ah",context:""},
+      {english:"This calf has diarrhea \u2014 give electrolytes",spanish:"Este becerro tiene diarrea \u2014 d\u00e9le electrolitos",phonetic:"EHS-teh beh-SEH-rroh tee-EH-neh dee-ah-RREH-ah DEH-leh eh-lehk-troh-LEE-tohs",context:""},
+      {english:"Vaccinate these heifers today",spanish:"Vacune a estas vaquillas hoy",phonetic:"vah-KOO-neh ah EHS-tahs vah-KEE-yahs oy",context:""},
+      {english:"She has diarrhea",spanish:"Tiene diarrea",phonetic:"tee-EH-neh dee-ah-RREH-ah",context:""},
+      {english:"Check for swelling",spanish:"Revise si tiene hinchaz\u00f3n",phonetic:"reh-VEE-seh see tee-EH-neh een-chah-SOHN",context:""},
+          {english:"She\'s breathing fast",spanish:"Está respirando rápido",phonetic:"ehs-TAH rehs-pee-RAHN-doh RRAH-pee-doh",context:"Possible pneumonia"},
+      {english:"Her eyes are dull",spanish:"Tiene los ojos opacos",phonetic:"tee-EH-neh lohs OH-hohs oh-PAH-kohs",context:"Sign of illness"},
+      {english:"She\'s grinding her teeth",spanish:"Está rechinando los dientes",phonetic:"ehs-TAH reh-chee-NAHN-doh lohs dee-EHN-tehs",context:"Sign of pain"},
+      {english:"Give her two pills",spanish:"Déle dos pastillas",phonetic:"DEH-leh dohs pahs-TEE-yahs",context:"Medication dosage"},
+      {english:"Record the treatment in the log",spanish:"Registre el tratamiento en el libro",phonetic:"reh-HEES-treh ehl trah-tah-mee-EHN-toh ehn ehl LEE-broh",context:"Documentation"},
+      {english:"How many days of withdrawal?",spanish:"¿Cuántos días de retiro?",phonetic:"KWAHN-tohs DEE-ahs deh reh-TEE-roh",context:"Antibiotic withholding period"},
+      {english:"She needs a hoof trim",spanish:"Necesita un recorte de pezuñas",phonetic:"neh-seh-SEE-tah oon reh-KOR-teh deh peh-SOON-yahs",context:"Hoof care"},
+      {english:"The hoof trimmer comes Thursday",spanish:"El recortador de pezuñas viene el jueves",phonetic:"ehl reh-kor-tah-DOR deh peh-SOON-yahs vee-EH-neh ehl HWEH-vehs",context:"Scheduling"},
+      {english:"Separate the sick cows from the healthy ones",spanish:"Separe las vacas enfermas de las sanas",phonetic:"seh-PAH-reh lahs VAH-kahs ehn-FEHR-mahs deh lahs SAH-nahs",context:"Biosecurity"},
+      {english:"She delivered a healthy calf",spanish:"Parió un becerro sano",phonetic:"pah-ree-OH oon beh-SEH-rroh SAH-noh",context:"Good news"},
+      {english:"The calf needs its navel dipped",spanish:"El becerro necesita que le sellen el ombligo",phonetic:"ehl beh-SEH-rroh neh-seh-SEE-tah keh leh SEH-yehn ehl ohm-BLEE-goh",context:"Newborn care"},
+      {english:"Tag the calf and record the birth",spanish:"Ponga arete al becerro y registre el nacimiento",phonetic:"POHN-gah ah-REH-teh ahl beh-SEH-rroh ee reh-HEES-treh ehl nah-see-mee-EHN-toh",context:"Records"},
+      {english:"Weigh the calf",spanish:"Pese al becerro",phonetic:"PEH-seh ahl beh-SEH-rroh",context:"Growth tracking"},
+          {english:"Her milk production dropped",spanish:"Su producción de leche bajó",phonetic:"soo proh-dook-see-OHN deh LEH-cheh bah-HOH",context:"Production concern"},
+      {english:"She\'s losing weight",spanish:"Está perdiendo peso",phonetic:"ehs-TAH pehr-dee-EHN-doh PEH-soh",context:"Nutritional issue"},
+      {english:"Check her body condition score",spanish:"Evalúe su condición corporal",phonetic:"eh-vah-LOO-eh soo kohn-dee-see-OHN kor-poh-RAHL",context:"Health assessment"},
+      {english:"She needs to be dried off",spanish:"Necesita ser secada",phonetic:"neh-seh-SEE-tah sehr seh-KAH-dah",context:"End of lactation"},
+      {english:"Trim the hair around her udder",spanish:"Recorte el pelo alrededor de su ubre",phonetic:"reh-KOR-teh ehl PEH-loh ahl-reh-deh-DOR deh soo OO-breh",context:"Udder hygiene"},
+    ],
+    feed_and_nutrition: [
+      {english:"Mix the TMR",spanish:"Mezcle la TMR",phonetic:"MEHS-kleh lah teh-EH-meh-EH-reh",context:"Total Mixed Ration"},
+      {english:"Load the mixer wagon",spanish:"Cargue el carro mezclador",phonetic:"KAHR-geh ehl KAH-rroh mehs-klah-DOR",context:""},
+      {english:"Add corn silage first",spanish:"Agregue ensilaje de ma\u00edz primero",phonetic:"ah-GREH-geh ehn-see-LAH-heh deh mah-EES pree-MEH-roh",context:""},
+      {english:"Then add hay",spanish:"Despu\u00e9s agregue heno",phonetic:"dehs-PWEHS ah-GREH-geh EH-noh",context:""},
+      {english:"How much grain?",spanish:"\u00bfCu\u00e1nto grano?",phonetic:"KWAHN-toh GRAH-noh",context:""},
+      {english:"Push up the feed",spanish:"Arrima el alimento",phonetic:"ah-RREE-mah ehl ah-lee-MEHN-toh",context:"Push feed closer to cows"},
+      {english:"The cows need more water",spanish:"Las vacas necesitan m\u00e1s agua",phonetic:"lahs VAH-kahs neh-seh-SEE-tahn mahs AH-gwah",context:""},
+      {english:"Clean the water troughs",spanish:"Limpie los bebederos",phonetic:"LEEM-pee-eh lohs beh-beh-DEH-rohs",context:""},
+      {english:"The feed bunk is empty",spanish:"El comedero est\u00e1 vac\u00edo",phonetic:"ehl koh-meh-DEH-roh ehs-TAH vah-SEE-oh",context:""},
+      {english:"Check the mineral feeder",spanish:"Revise el comedero de mineral",phonetic:"reh-VEE-seh ehl koh-meh-DEH-roh deh mee-neh-RAHL",context:""},
+      {english:"Weigh the ingredients",spanish:"Pese los ingredientes",phonetic:"PEH-seh lohs een-greh-dee-EHN-tehs",context:""},
+      {english:"This is the correct ration",spanish:"Esta es la raci\u00f3n correcta",phonetic:"EHS-tah ehs lah rrah-see-OHN koh-RREHK-tah",context:""},
+      {english:"Don't overfeed",spanish:"No alimente de m\u00e1s",phonetic:"noh ah-lee-MEHN-teh deh mahs",context:""},
+      {english:"The silage smells bad \u2014 don't use it",spanish:"El ensilaje huele mal \u2014 no lo use",phonetic:"ehl ehn-see-LAH-heh WEH-leh mahl noh loh OO-seh",context:"Spoiled feed"},
+      {english:"Feed her twice a day",spanish:"Al\u00edmentela dos veces al d\u00eda",phonetic:"ah-lee-MEHN-teh-lah dohs VEH-sehs ahl DEE-ah",context:""},
+          {english:"The feed is ready",spanish:"El alimento está listo",phonetic:"ehl ah-lee-MEHN-toh ehs-TAH LEES-toh",context:"Ready to deliver"},
+      {english:"Deliver feed to pen three",spanish:"Lleve alimento al corral tres",phonetic:"YEH-veh ah-lee-MEHN-toh ahl koh-RRAHL trehs",context:"Specific destination"},
+      {english:"The cows are out of water",spanish:"Las vacas no tienen agua",phonetic:"lahs VAH-kahs noh tee-EH-nehn AH-gwah",context:"Urgent"},
+      {english:"Check if the waterer is frozen",spanish:"Revise si el bebedero está congelado",phonetic:"reh-VEE-seh see ehl beh-beh-DEH-roh ehs-TAH kohn-heh-LAH-doh",context:"Winter issue"},
+      {english:"Break the ice in the troughs",spanish:"Rompa el hielo en los bebederos",phonetic:"ROHM-pah ehl ee-EH-loh ehn lohs beh-beh-DEH-rohs",context:"Winter task"},
+      {english:"Add more hay to the dry cows",spanish:"Agregue más heno a las vacas secas",phonetic:"ah-GREH-geh mahs EH-noh ah lahs VAH-kahs SEH-kahs",context:"Dry cow nutrition"},
+      {english:"This silo is empty — switch to the other one",spanish:"Este silo está vacío — cambie al otro",phonetic:"EHS-teh SEE-loh ehs-TAH vah-SEE-oh KAHM-bee-eh ahl OH-troh",context:"Feed management"},
+      {english:"Sweep up the spilled feed",spanish:"Barra el alimento que se tiró",phonetic:"BAH-rrah ehl ah-lee-MEHN-toh keh seh tee-ROH",context:"Cleanliness"},
+      {english:"Test the moisture content",spanish:"Pruebe el contenido de humedad",phonetic:"proo-EH-beh ehl kohn-teh-NEE-doh deh oo-meh-DAHD",context:"Quality control"},
+      {english:"Don\'t feed moldy hay",spanish:"No alimente con heno mohoso",phonetic:"noh ah-lee-MEHN-teh kohn EH-noh moh-OH-soh",context:"Feed safety"},
+          {english:"The mixer is loaded",spanish:"La mezcladora está cargada",phonetic:"lah mehs-klah-DOH-rah ehs-TAH kahr-GAH-dah",context:"Ready to mix"},
+      {english:"Drive slowly on the feed alley",spanish:"Maneje despacio en el pasillo de alimentación",phonetic:"mah-NEH-heh dehs-PAH-see-oh ehn ehl pah-SEE-yoh deh ah-lee-mehn-tah-see-OHN",context:"Safety"},
+      {english:"The cows are eating well",spanish:"Las vacas están comiendo bien",phonetic:"lahs VAH-kahs ehs-TAHN koh-mee-EHN-doh bee-EHN",context:"Good sign"},
+      {english:"Sort the cows before feeding",spanish:"Separe las vacas antes de alimentar",phonetic:"seh-PAH-reh lahs VAH-kahs AHN-tehs deh ah-lee-mehn-TAHR",context:"Group feeding"},
+      {english:"Check the bunk every two hours",spanish:"Revise el comedero cada dos horas",phonetic:"reh-VEE-seh ehl koh-meh-DEH-roh KAH-dah dohs OH-rahs",context:"Feed management"},
+    ],
+    manure_and_bedding: [
+      {english:"Scrape the alleys",spanish:"Raspe los pasillos",phonetic:"RAHS-peh lohs pah-SEE-yohs",context:""},
+      {english:"Run the manure scraper",spanish:"Prenda el raspador de esti\u00e9rcol",phonetic:"PREHN-dah ehl rahs-pah-DOR deh ehs-tee-EHR-kol",context:""},
+      {english:"Add bedding to the stalls",spanish:"Ponga cama en los cubiculos",phonetic:"POHN-gah KAH-mah ehn lohs koo-BEE-koo-lohs",context:""},
+      {english:"Use sand not straw",spanish:"Use arena, no paja",phonetic:"OO-seh ah-REH-nah noh PAH-hah",context:""},
+      {english:"Level the beds",spanish:"Nivele las camas",phonetic:"nee-VEH-leh lahs KAH-mahs",context:""},
+      {english:"The manure pit is full",spanish:"La fosa de esti\u00e9rcol est\u00e1 llena",phonetic:"lah FOH-sah deh ehs-tee-EHR-kol ehs-TAH YEH-nah",context:""},
+      {english:"Call for a pump truck",spanish:"Llame a la pipa",phonetic:"YAH-meh ah lah PEE-pah",context:""},
+      {english:"Spread the manure",spanish:"Esparza el esti\u00e9rcol",phonetic:"ehs-PAHR-sah ehl ehs-tee-EHR-kol",context:""},
+      {english:"Clean the gutters",spanish:"Limpie las canaletas",phonetic:"LEEM-pee-eh lahs kah-nah-LEH-tahs",context:""},
+      {english:"Pressure wash the walls",spanish:"Lave las paredes con presi\u00f3n",phonetic:"LAH-veh lahs pah-REH-dehs kohn preh-see-OHN",context:""},
+      {english:"The scraper is jammed",spanish:"El raspador est\u00e1 atorado",phonetic:"ehl rahs-pah-DOR ehs-TAH ah-toh-RAH-doh",context:""},
+      {english:"Fix the scraper chain",spanish:"Arregle la cadena del raspador",phonetic:"ah-RREH-gleh lah kah-DEH-nah dehl rahs-pah-DOR",context:""},
+          {english:"The stalls need more bedding",spanish:"Los cubiculos necesitan más cama",phonetic:"lohs koo-BEE-koo-lohs neh-seh-SEE-tahn mahs KAH-mah",context:"Comfort and health"},
+      {english:"Clean behind the cows",spanish:"Limpie detrás de las vacas",phonetic:"LEEM-pee-eh deh-TRAHS deh lahs VAH-kahs",context:"Cleanliness"},
+      {english:"The alley is too dirty",spanish:"El pasillo está muy sucio",phonetic:"ehl pah-SEE-yoh ehs-TAH moo-ee SOO-see-oh",context:"Needs cleaning"},
+      {english:"Don\'t let manure build up",spanish:"No deje que se acumule el estiércol",phonetic:"noh DEH-heh keh seh ah-koo-MOO-leh ehl ehs-tee-EHR-kol",context:"Regular maintenance"},
+      {english:"Rake the bedding flat",spanish:"Rastrille la cama para que quede plana",phonetic:"rahs-TREE-yeh lah KAH-mah PAH-rah keh KEH-deh PLAH-nah",context:"Stall preparation"},
+      {english:"Wash the holding pen after every milking",spanish:"Lave el corral de espera después de cada ordeño",phonetic:"LAH-veh ehl koh-RRAHL deh ehs-PEH-rah dehs-PWEHS deh KAH-dah or-DEHN-yoh",context:"Hygiene"},
+      {english:"The pump is not working",spanish:"La bomba no funciona",phonetic:"lah BOHM-bah noh foon-see-OH-nah",context:"Equipment issue"},
+      {english:"Wear your boots in the barn",spanish:"Use sus botas en el establo",phonetic:"OO-seh soos BOH-tahs ehn ehl ehs-TAH-bloh",context:"PPE reminder"},
+      {english:"Check the manure level in the pit",spanish:"Revise el nivel de estiércol en la fosa",phonetic:"reh-VEE-seh ehl nee-VEHL deh ehs-tee-EHR-kol ehn lah FOH-sah",context:"Safety and capacity"},
+      {english:"Never go near the manure pit alone",spanish:"Nunca se acerque solo a la fosa de estiércol",phonetic:"NOON-kah seh ah-SEHR-keh SOH-loh ah lah FOH-sah deh ehs-tee-EHR-kol",context:"Critical safety"},
+          {english:"Spread bedding evenly",spanish:"Distribuya la cama parejamente",phonetic:"dees-tree-BOO-yah lah KAH-mah pah-reh-hah-MEHN-teh",context:"Comfort"},
+      {english:"The stalls are ready",spanish:"Los cubículos están listos",phonetic:"lohs koo-BEE-koo-lohs ehs-TAHN LEES-tohs",context:"Task completion"},
+      {english:"How many bags of bedding do we need?",spanish:"¿Cuántas bolsas de cama necesitamos?",phonetic:"KWAHN-tahs BOHL-sahs deh KAH-mah neh-seh-see-TAH-mohs",context:"Supply check"},
+      {english:"The scraper needs maintenance",spanish:"El raspador necesita mantenimiento",phonetic:"ehl rahs-pah-DOR neh-seh-SEE-tah mahn-teh-nee-mee-EHN-toh",context:"Preventive care"},
+      {english:"Use the loader to move the sand",spanish:"Use el cargador para mover la arena",phonetic:"OO-seh ehl kar-gah-DOR PAH-rah moh-VEHR lah ah-REH-nah",context:"Equipment use"},
+    ],
+    equipment_and_machinery: [
+      {english:"Start the tractor",spanish:"Encienda el tractor",phonetic:"ehn-see-EHN-dah ehl trahk-TOR",context:""},
+      {english:"Turn off the engine",spanish:"Apague el motor",phonetic:"ah-PAH-geh ehl moh-TOR",context:""},
+      {english:"Check the oil",spanish:"Revise el aceite",phonetic:"reh-VEE-seh ehl ah-SEH-ee-teh",context:""},
+      {english:"Add fuel",spanish:"Ponga combustible",phonetic:"POHN-gah kohm-boos-TEE-bleh",context:""},
+      {english:"The tire is flat",spanish:"La llanta est\u00e1 ponchada",phonetic:"lah YAHN-tah ehs-TAH pohn-CHAH-dah",context:""},
+      {english:"This machine is broken",spanish:"Esta m\u00e1quina est\u00e1 descompuesta",phonetic:"EHS-tah MAH-kee-nah ehs-TAH dehs-kohm-PWEHS-tah",context:""},
+      {english:"Call the mechanic",spanish:"Llame al mec\u00e1nico",phonetic:"YAH-meh ahl meh-KAH-nee-koh",context:""},
+      {english:"Be careful with the PTO",spanish:"Tenga cuidado con la toma de fuerza",phonetic:"TEHN-gah kwee-DAH-doh kohn lah TOH-mah deh FWEHR-sah",context:"Power take-off \u2014 very dangerous"},
+      {english:"Lower the bucket",spanish:"Baje la cubeta / el bote",phonetic:"BAH-heh lah koo-BEH-tah",context:""},
+      {english:"Raise the loader",spanish:"Suba el cargador",phonetic:"SOO-bah ehl kar-gah-DOR",context:""},
+      {english:"Back up slowly",spanish:"Retroceda despacio",phonetic:"reh-troh-SEH-dah dehs-PAH-see-oh",context:""},
+      {english:"Watch for people",spanish:"Fije si hay personas",phonetic:"FEE-heh see eye pehr-SOH-nahs",context:""},
+      {english:"Park it over there",spanish:"Estaci\u00f3nelo all\u00e1",phonetic:"ehs-tah-see-OH-neh-loh ah-YAH",context:""},
+      {english:"Plug it in",spanish:"Ench\u00fafelo",phonetic:"ehn-CHOO-feh-loh",context:""},
+      {english:"The alarm is going off",spanish:"La alarma est\u00e1 sonando",phonetic:"lah ah-LAHR-mah ehs-TAH soh-NAHN-doh",context:""},
+          {english:"The lights are not working",spanish:"Las luces no funcionan",phonetic:"lahs LOO-sehs noh foon-see-OH-nahn",context:"Report to maintenance"},
+      {english:"Where is the toolbox?",spanish:"¿Dónde está la caja de herramientas?",phonetic:"DOHN-deh ehs-TAH lah KAH-hah deh eh-rrah-mee-EHN-tahs",context:"Finding tools"},
+      {english:"Grease the bearings",spanish:"Engrase los rodamientos",phonetic:"ehn-GRAH-seh lohs roh-dah-mee-EHN-tohs",context:"Preventive maintenance"},
+      {english:"The belt is loose",spanish:"La banda está floja",phonetic:"lah BAHN-dah ehs-TAH FLOH-hah",context:"Mechanical issue"},
+      {english:"Don\'t use this machine — it\'s locked out",spanish:"No use esta máquina — está bloqueada",phonetic:"noh OO-seh EHS-tah MAH-kee-nah ehs-TAH bloh-keh-AH-dah",context:"Lockout/tagout safety"},
+      {english:"Fill the diesel tank",spanish:"Llene el tanque de diésel",phonetic:"YEH-neh ehl TAHN-keh deh dee-EH-sehl",context:"Refueling"},
+      {english:"Check the coolant level",spanish:"Revise el nivel del refrigerante",phonetic:"reh-VEE-seh ehl nee-VEHL dehl reh-free-heh-RAHN-teh",context:"Engine maintenance"},
+      {english:"The battery is dead",spanish:"La batería está muerta",phonetic:"lah bah-teh-REE-ah ehs-TAH MWEHR-tah",context:"Won\'t start"},
+      {english:"Use the jumper cables",spanish:"Use los cables de arranque",phonetic:"OO-seh lohs KAH-blehs deh ah-RRAHN-keh",context:"Starting a dead vehicle"},
+      {english:"Clean the equipment when you\'re done",spanish:"Limpie el equipo cuando termine",phonetic:"LEEM-pee-eh ehl eh-KEE-poh KWAHN-doh tehr-MEE-neh",context:"Maintenance habit"},
+          {english:"The hydraulic fluid is low",spanish:"El líquido hidráulico está bajo",phonetic:"ehl LEE-kee-doh ee-DROW-lee-koh ehs-TAH BAH-hoh",context:"Maintenance alert"},
+      {english:"Change the oil filter",spanish:"Cambie el filtro de aceite",phonetic:"KAHM-bee-eh ehl FEEL-troh deh ah-SEH-ee-teh",context:"Preventive maintenance"},
+      {english:"The air compressor is running",spanish:"El compresor de aire está funcionando",phonetic:"ehl kohm-preh-SOR deh AH-ee-reh ehs-TAH foon-see-oh-NAHN-doh",context:"Status update"},
+      {english:"Disconnect the power first",spanish:"Desconecte la electricidad primero",phonetic:"dehs-koh-NEHK-teh lah eh-lehk-tree-see-DAHD pree-MEH-roh",context:"Safety before repair"},
+      {english:"Check the safety guards",spanish:"Revise las guardas de seguridad",phonetic:"reh-VEE-seh lahs GWAHR-dahs deh seh-goo-ree-DAHD",context:"Machine safety"},
+    ],
+    scheduling_and_pay: [
+      {english:"Your shift starts at 5 AM",spanish:"Tu turno empieza a las cinco de la ma\u00f1ana",phonetic:"too TOOR-noh ehm-pee-EH-sah ah lahs SEEN-koh deh lah mah-NYAH-nah",context:""},
+      {english:"You can take a break now",spanish:"Puedes tomar tu descanso ahora",phonetic:"PWEH-dehs toh-MAHR too dehs-KAHN-soh ah-OH-rah",context:""},
+      {english:"Lunch is 30 minutes",spanish:"La comida es de treinta minutos",phonetic:"lah koh-MEE-dah ehs deh TREHN-tah mee-NOO-tohs",context:""},
+      {english:"Your day off is Tuesday",spanish:"Tu d\u00eda libre es el martes",phonetic:"too DEE-ah LEE-breh ehs ehl MAHR-tehs",context:""},
+      {english:"Payday is Friday",spanish:"El d\u00eda de pago es el viernes",phonetic:"ehl DEE-ah deh PAH-goh ehs ehl vee-EHR-nehs",context:""},
+      {english:"Here is your check",spanish:"Aqu\u00ed est\u00e1 tu cheque",phonetic:"ah-KEE ehs-TAH too CHEH-keh",context:""},
+      {english:"Overtime starts after 40 hours",spanish:"Las horas extra empiezan despu\u00e9s de cuarenta horas",phonetic:"lahs OH-rahs EHKS-trah ehm-pee-EH-sahn dehs-PWEHS deh kwah-REHN-tah OH-rahs",context:""},
+      {english:"Can you work this weekend?",spanish:"\u00bfPuedes trabajar este fin de semana?",phonetic:"PWEH-dehs trah-bah-HAHR EHS-teh feen deh seh-MAH-nah",context:""},
+      {english:"We need you tomorrow",spanish:"Te necesitamos ma\u00f1ana",phonetic:"teh neh-seh-see-TAH-mohs mah-NYAH-nah",context:""},
+      {english:"The schedule is on the wall",spanish:"El horario est\u00e1 en la pared",phonetic:"ehl oh-RAH-ree-oh ehs-TAH ehn lah pah-REHD",context:""},
+      {english:"Sign in when you arrive",spanish:"Reg\u00edstrese cuando llegue",phonetic:"reh-HEES-treh-seh KWAHN-doh YEH-geh",context:""},
+      {english:"Sign out when you leave",spanish:"Reg\u00edstrese cuando se vaya",phonetic:"reh-HEES-treh-seh KWAHN-doh seh VAH-yah",context:""},
+          {english:"What time does the morning shift end?",spanish:"¿A qué hora termina el turno de la mañana?",phonetic:"ah keh OH-rah tehr-MEE-nah ehl TOOR-noh deh lah mah-NYAH-nah",context:"Schedule question"},
+      {english:"You have a doctor\'s appointment tomorrow",spanish:"Tiene cita con el doctor mañana",phonetic:"tee-EH-neh SEE-tah kohn ehl dohk-TOR mah-NYAH-nah",context:"Time off"},
+      {english:"Can you switch shifts with Carlos?",spanish:"¿Puede cambiar turno con Carlos?",phonetic:"PWEH-deh kahm-bee-AHR TOOR-noh kohn KAHR-lohs",context:"Shift swap"},
+      {english:"The meeting is at 7 AM",spanish:"La junta es a las siete de la mañana",phonetic:"lah HOON-tah ehs ah lahs see-EH-teh deh lah mah-NYAH-nah",context:"Team meeting"},
+      {english:"We will be short-staffed this weekend",spanish:"Vamos a estar cortos de personal este fin de semana",phonetic:"VAH-mohs ah ehs-TAHR KOR-tohs deh pehr-soh-NAHL EHS-teh feen deh seh-MAH-nah",context:"Staffing issue"},
+      {english:"Holiday pay is double time",spanish:"El pago de día festivo es al doble",phonetic:"ehl PAH-goh deh DEE-ah fehs-TEE-voh ehs ahl DOH-bleh",context:"Compensation"},
+      {english:"Take your break in the breakroom",spanish:"Tome su descanso en la sala de descanso",phonetic:"TOH-meh soo dehs-KAHN-soh ehn lah SAH-lah deh dehs-KAHN-soh",context:"Break location"},
+      {english:"Don\'t forget to sign the timesheet",spanish:"No olvide firmar la hoja de tiempo",phonetic:"noh ohl-VEE-deh feer-MAHR lah OH-hah deh tee-EHM-poh",context:"Payroll"},
+          {english:"Next week\'s schedule is posted",spanish:"El horario de la próxima semana está publicado",phonetic:"ehl oh-RAH-ree-oh deh lah PROHK-see-mah seh-MAH-nah ehs-TAH poo-blee-KAH-doh",context:"Schedule communication"},
+      {english:"We have a new employee starting Monday",spanish:"Tenemos un nuevo empleado que empieza el lunes",phonetic:"teh-NEH-mohs oon NWEH-voh ehm-pleh-AH-doh keh ehm-pee-EH-sah ehl LOO-nehs",context:"Staffing update"},
+      {english:"Please train him on your routine",spanish:"Por favor entrénelo en su rutina",phonetic:"por fah-VOR ehn-TREH-neh-loh ehn soo roo-TEE-nah",context:"Training assignment"},
+      {english:"You did a great job this year",spanish:"Hizo un excelente trabajo este año",phonetic:"EE-soh oon ehk-seh-LEHN-teh trah-BAH-hoh EHS-teh AHN-yoh",context:"Year-end review"},
+          {english:"Your evaluation is next week",spanish:"Su evaluación es la próxima semana",phonetic:"soo eh-vah-loo-ah-see-OHN ehs lah PROHK-see-mah seh-MAH-nah",context:"Performance review"},
+          {english:"Good attendance this month",spanish:"Buena asistencia este mes",phonetic:"BWEH-nah ah-sees-TEHN-see-ah EHS-teh mehs",context:"Attendance tracking"},
+    ],
+    corrective_feedback: [
+      {english:"Please do it this way",spanish:"Por favor, h\u00e1galo as\u00ed",phonetic:"por fah-VOR AH-gah-loh ah-SEE",context:""},
+      {english:"That's not quite right",spanish:"Eso no est\u00e1 bien",phonetic:"EH-soh noh ehs-TAH bee-EHN",context:""},
+      {english:"Let me show you again",spanish:"D\u00e9jeme mostrarle otra vez",phonetic:"DEH-heh-meh mohs-TRAHR-leh OH-trah vehs",context:""},
+      {english:"This is very important",spanish:"Esto es muy importante",phonetic:"EHS-toh ehs moo-ee eem-por-TAHN-teh",context:""},
+      {english:"You need to be more careful",spanish:"Necesita tener m\u00e1s cuidado",phonetic:"neh-seh-SEE-tah teh-NEHR mahs kwee-DAH-doh",context:""},
+      {english:"Don't skip this step",spanish:"No se salte este paso",phonetic:"noh seh SAHL-teh EHS-teh PAH-soh",context:""},
+      {english:"Always wear your gloves",spanish:"Siempre use sus guantes",phonetic:"see-EHM-preh OO-seh soos GWAHN-tehs",context:""},
+      {english:"I need you to slow down",spanish:"Necesito que vaya m\u00e1s despacio",phonetic:"neh-seh-SEE-toh keh VAH-yah mahs dehs-PAH-see-oh",context:""},
+      {english:"Quality is more important than speed",spanish:"La calidad es m\u00e1s importante que la velocidad",phonetic:"lah kah-lee-DAHD ehs mahs eem-por-TAHN-teh keh lah veh-loh-see-DAHD",context:""},
+      {english:"Good, but try it like this next time",spanish:"Bien, pero int\u00e9ntelo as\u00ed la pr\u00f3xima vez",phonetic:"bee-EHN PEH-roh een-TEHN-teh-loh ah-SEE lah PROHK-see-mah vehs",context:""},
+      {english:"Watch me first, then you try",spanish:"Primero obs\u00e9rveme, despu\u00e9s intente usted",phonetic:"pree-MEH-roh ohb-SEHR-veh-meh dehs-PWEHS een-TEHN-teh oos-TEHD",context:""},
+          {english:"You need to wash your hands more often",spanish:"Necesita lavarse las manos más seguido",phonetic:"neh-seh-SEE-tah lah-VAHR-seh lahs MAH-nohs mahs seh-GEE-doh",context:"Hygiene standard"},
+      {english:"This towel is dirty — use a clean one",spanish:"Esta toalla está sucia — use una limpia",phonetic:"EHS-tah toh-AH-yah ehs-TAH SOO-see-ah OO-seh OO-nah LEEM-pee-ah",context:"Protocol reminder"},
+      {english:"Don\'t leave the gate open",spanish:"No deje la puerta abierta",phonetic:"noh DEH-heh lah PWEHR-tah ah-bee-EHR-tah",context:"Animal containment"},
+      {english:"You missed a teat — dip all four",spanish:"Se le pasó un pezón — selle los cuatro",phonetic:"seh leh pah-SOH oon peh-SOHN SEH-yeh lohs KWAH-troh",context:"Milking protocol"},
+      {english:"Ask me before you do that",spanish:"Pregúnteme antes de hacer eso",phonetic:"preh-GOON-teh-meh AHN-tehs deh ah-SEHR EH-soh",context:"Seeking guidance"},
+      {english:"That product goes in this container",spanish:"Ese producto va en este recipiente",phonetic:"EH-seh proh-DOOK-toh vah ehn EHS-teh reh-see-pee-EHN-teh",context:"Organization"},
+      {english:"Never mix these two chemicals",spanish:"Nunca mezcle estos dos químicos",phonetic:"NOON-kah MEHS-kleh EHS-tohs dohs KEE-mee-kohs",context:"Safety critical"},
+      {english:"You need to come on time",spanish:"Necesita llegar a tiempo",phonetic:"neh-seh-SEE-tah yeh-GAHR ah tee-EHM-poh",context:"Punctuality"},
+      {english:"Use both hands when lifting",spanish:"Use las dos manos para levantar",phonetic:"OO-seh lahs dohs MAH-nohs PAH-rah leh-vahn-TAHR",context:"Safe lifting"},
+          {english:"Check the instructions on the board",spanish:"Revise las instrucciones en la pizarra",phonetic:"reh-VEE-seh lahs eens-trook-see-OH-nehs ehn lah pee-SAH-rrah",context:"Reference materials"},
+      {english:"Clean up after yourself",spanish:"Limpie después de terminar",phonetic:"LEEM-pee-eh dehs-PWEHS deh tehr-mee-NAHR",context:"Workplace habits"},
+      {english:"Return the tools to the toolbox",spanish:"Regrese las herramientas a la caja",phonetic:"reh-GREH-seh lahs eh-rrah-mee-EHN-tahs ah lah KAH-hah",context:"Organization"},
+    ],
+    positive_feedback: [
+      {english:"Great job",spanish:"Buen trabajo",phonetic:"bwehn trah-BAH-hoh",context:""},
+      {english:"Perfect",spanish:"Perfecto",phonetic:"pehr-FEHK-toh",context:""},
+      {english:"You're doing very well",spanish:"Lo est\u00e1 haciendo muy bien",phonetic:"loh ehs-TAH ah-see-EHN-doh moo-ee bee-EHN",context:""},
+      {english:"Thank you for your hard work",spanish:"Gracias por su trabajo duro",phonetic:"GRAH-see-ahs por soo trah-BAH-hoh DOO-roh",context:""},
+      {english:"You're learning fast",spanish:"Est\u00e1 aprendiendo r\u00e1pido",phonetic:"ehs-TAH ah-prehn-dee-EHN-doh RRAH-pee-doh",context:""},
+      {english:"Keep it up",spanish:"Siga as\u00ed",phonetic:"SEE-gah ah-SEE",context:""},
+      {english:"Excellent work today",spanish:"Excelente trabajo hoy",phonetic:"ehk-seh-LEHN-teh trah-BAH-hoh oy",context:""},
+      {english:"I appreciate your help",spanish:"Aprecio su ayuda",phonetic:"ah-PREH-see-oh soo ah-YOO-dah",context:""},
+      {english:"The parlor looks very clean",spanish:"La sala se ve muy limpia",phonetic:"lah SAH-lah seh veh moo-ee LEEM-pee-ah",context:""},
+      {english:"The cows are calm \u2014 that means you're doing well",spanish:"Las vacas est\u00e1n tranquilas \u2014 eso quiere decir que lo est\u00e1 haciendo bien",phonetic:"lahs VAH-kahs ehs-TAHN trahn-KEE-lahs EH-soh kee-EH-reh deh-SEER keh loh ehs-TAH ah-see-EHN-doh bee-EHN",context:""},
+          {english:"You handled that cow very well",spanish:"Manejó esa vaca muy bien",phonetic:"mah-neh-HOH EH-sah VAH-kah moo-ee bee-EHN",context:"Behavior recognition"},
+      {english:"The calves look healthy — good work",spanish:"Los becerros se ven sanos — buen trabajo",phonetic:"lohs beh-SEH-rrohs seh vehn SAH-nohs bwehn trah-BAH-hoh",context:"Outcome praise"},
+      {english:"You noticed that problem early — excellent",spanish:"Notó ese problema temprano — excelente",phonetic:"noh-TOH EH-seh proh-BLEH-mah tehm-PRAH-noh ehk-seh-LEHN-teh",context:"Observation praise"},
+      {english:"Your Spanish is improving",spanish:"Su español está mejorando",phonetic:"soo ehs-pahn-YOHL ehs-TAH meh-hoh-RAHN-doh",context:"Encouragement for managers learning Spanish"},
+      {english:"Thank you for staying late",spanish:"Gracias por quedarse tarde",phonetic:"GRAH-see-ahs por keh-DAHR-seh TAHR-deh",context:"Appreciation"},
+      {english:"You saved us a lot of time",spanish:"Nos ahorró mucho tiempo",phonetic:"nohs ah-oh-RROH MOO-choh tee-EHM-poh",context:"Efficiency praise"},
+      {english:"I can see you take pride in your work",spanish:"Se nota que se enorgullece de su trabajo",phonetic:"seh NOH-tah keh seh ehn-or-goo-YEH-seh deh soo trah-BAH-hoh",context:"Deep appreciation"},
+      {english:"Everyone did a great job today",spanish:"Todos hicieron un gran trabajo hoy",phonetic:"TOH-dohs ee-see-EH-rohn oon grahn trah-BAH-hoh oy",context:"Team recognition"},
+          {english:"The boss is very happy with your work",spanish:"El jefe está muy contento con su trabajo",phonetic:"ehl HEH-feh ehs-TAH moo-ee kohn-TEHN-toh kohn soo trah-BAH-hoh",context:"Recognition from above"},
+      {english:"You\'re a valuable part of this team",spanish:"Usted es una parte valiosa de este equipo",phonetic:"oos-TEHD ehs OO-nah PAHR-teh vah-lee-OH-sah deh EHS-teh eh-KEE-poh",context:"Team appreciation"},
+      {english:"You deserve a raise",spanish:"Usted merece un aumento",phonetic:"oos-TEHD meh-REH-seh oon ow-MEHN-toh",context:"Financial recognition"},
+    ],
+    emergency_and_safety: [
+      {english:"Stop immediately",spanish:"\u00a1Pare inmediatamente!",phonetic:"PAH-reh een-meh-dee-ah-tah-MEHN-teh",context:""},
+      {english:"Don't move",spanish:"\u00a1No se mueva!",phonetic:"noh seh MWEH-vah",context:""},
+      {english:"Call 911",spanish:"\u00a1Llame al 911!",phonetic:"YAH-meh ahl noo-EH-veh OHN-seh",context:"In the US, say nueve-once"},
+      {english:"Where does it hurt?",spanish:"\u00bfD\u00f3nde le duele?",phonetic:"DOHN-deh leh DWEH-leh",context:""},
+      {english:"Are you okay?",spanish:"\u00bfEst\u00e1 bien?",phonetic:"ehs-TAH bee-EHN",context:""},
+      {english:"The cow is aggressive \u2014 get out",spanish:"La vaca est\u00e1 agresiva \u2014 \u00a1salga!",phonetic:"lah VAH-kah ehs-TAH ah-greh-SEE-vah SAHL-gah",context:""},
+      {english:"Watch the bull",spanish:"\u00a1Cuidado con el toro!",phonetic:"kwee-DAH-doh kohn ehl TOH-roh",context:""},
+      {english:"Don't go in that pen alone",spanish:"No entre solo a ese corral",phonetic:"noh EHN-treh SOH-loh ah EH-seh koh-RRAHL",context:""},
+      {english:"Wash your hands",spanish:"L\u00e1vese las manos",phonetic:"LAH-veh-seh lahs MAH-nohs",context:""},
+      {english:"Put on your gloves",spanish:"P\u00f3ngase los guantes",phonetic:"POHN-gah-seh lohs GWAHN-tehs",context:""},
+      {english:"Wear eye protection",spanish:"Use protecci\u00f3n para los ojos",phonetic:"OO-seh proh-tehk-see-OHN PAH-rah lohs OH-hohs",context:""},
+      {english:"This chemical is dangerous",spanish:"Este qu\u00edmico es peligroso",phonetic:"EHS-teh KEE-mee-koh ehs peh-lee-GROH-soh",context:""},
+      {english:"Read the label",spanish:"Lea la etiqueta",phonetic:"LEH-ah lah eh-tee-KEH-tah",context:""},
+      {english:"Use the eyewash station",spanish:"Use la estaci\u00f3n de lavado de ojos",phonetic:"OO-seh lah ehs-tah-see-OHN deh lah-VAH-doh deh OH-hohs",context:""},
+      {english:"Where is the first aid kit?",spanish:"\u00bfD\u00f3nde est\u00e1 el botiqu\u00edn de primeros auxilios?",phonetic:"DOHN-deh ehs-TAH ehl boh-tee-KEEN deh pree-MEH-rohs owk-SEE-lee-ohs",context:""},
+      {english:"Fire \u2014 get out now",spanish:"\u00a1Fuego! \u00a1Salga ahora!",phonetic:"FWEH-goh SAHL-gah ah-OH-rah",context:""},
+      {english:"The power is out",spanish:"Se fue la luz",phonetic:"seh fweh lah loos",context:""},
+      {english:"Stay calm",spanish:"Tranquilo / C\u00e1lmese",phonetic:"trahn-KEE-loh / KAHL-meh-seh",context:""},
+      {english:"Be very careful",spanish:"Tenga mucho cuidado",phonetic:"TEHN-gah MOO-choh kwee-DAH-doh",context:""},
+          {english:"Don\'t touch that wire",spanish:"\u00a1No toque ese cable!",phonetic:"noh TOH-keh EH-seh KAH-bleh",context:"Electrical safety"},
+      {english:"Stay away from the PTO",spanish:"Manténgase lejos de la toma de fuerza",phonetic:"mahn-TEHN-gah-seh LEH-hohs deh lah TOH-mah deh FWEHR-sah",context:"Machinery safety"},
+      {english:"There\'s gas leaking — get out",spanish:"Hay fuga de gas — \u00a1salga!",phonetic:"eye FOO-gah deh gahs SAHL-gah",context:"Gas leak emergency"},
+      {english:"I need a tourniquet",spanish:"Necesito un torniquete",phonetic:"neh-seh-SEE-toh oon tor-nee-KEH-teh",context:"Medical emergency"},
+      {english:"He fell — don\'t move him",spanish:"Se cayó — no lo mueva",phonetic:"seh kah-YOH noh loh MWEH-vah",context:"Fall injury"},
+      {english:"The exit is this way",spanish:"La salida es por aquí",phonetic:"lah sah-LEE-dah ehs por ah-KEE",context:"Emergency exit"},
+      {english:"Lift with your legs, not your back",spanish:"Levante con las piernas, no con la espalda",phonetic:"leh-VAHN-teh kohn lahs pee-EHR-nahs noh kohn lah ehs-PAHL-dah",context:"Safe lifting"},
+      {english:"This area is restricted",spanish:"Esta área está restringida",phonetic:"EHS-tah AH-reh-ah ehs-TAH rehs-treen-HEE-dah",context:"Access control"},
+      {english:"Report all injuries to me",spanish:"Reporte todas las lesiones a mí",phonetic:"reh-POR-teh TOH-dahs lahs leh-see-OH-nehs ah mee",context:"Injury reporting"},
+      {english:"Use the handrail on the stairs",spanish:"Use el pasamanos en las escaleras",phonetic:"OO-seh ehl pah-sah-MAH-nohs ehn lahs ehs-kah-LEH-rahs",context:"Fall prevention"},
+      {english:"Slow down — the floor is wet",spanish:"Despacio — el piso está mojado",phonetic:"dehs-PAH-see-oh ehl PEE-soh ehs-TAH moh-HAH-doh",context:"Slip hazard"},
+          {english:"Lock the gate before entering",spanish:"Cierre la puerta con llave antes de entrar",phonetic:"see-EH-rreh lah PWEHR-tah kohn YAH-veh AHN-tehs deh ehn-TRAHR",context:"Secure containment"},
+      {english:"Keep children away from the machinery",spanish:"Mantenga a los niños lejos de la maquinaria",phonetic:"mahn-TEHN-gah ah lohs NEEN-yohs LEH-hohs deh lah mah-kee-NAH-ree-ah",context:"Family safety"},
+      {english:"Don\'t stand behind the cow",spanish:"No se pare detrás de la vaca",phonetic:"noh seh PAH-reh deh-TRAHS deh lah VAH-kah",context:"Kick zone warning"},
+      {english:"Wear your hard hat in the barn",spanish:"Use su casco en el establo",phonetic:"OO-seh soo KAHS-koh ehn ehl ehs-TAH-bloh",context:"Head protection"},
+      {english:"The chemical storage is locked",spanish:"El almacén de químicos está cerrado con llave",phonetic:"ehl ahl-mah-SEHN deh KEE-mee-kohs ehs-TAH seh-RRAH-doh kohn YAH-veh",context:"Secure storage"},
+    ],
+    reproductive_management: [
+      {english:"This cow is in heat",spanish:"Esta vaca est\u00e1 en calor",phonetic:"EHS-tah VAH-kah ehs-TAH ehn kah-LOR",context:""},
+      {english:"Mark her for breeding",spanish:"M\u00e1rquela para inseminaci\u00f3n",phonetic:"MAHR-keh-lah PAH-rah een-seh-mee-nah-see-OHN",context:""},
+      {english:"The AI technician is coming",spanish:"El t\u00e9cnico de inseminaci\u00f3n viene",phonetic:"ehl TEHK-nee-koh deh een-seh-mee-nah-see-OHN vee-EH-neh",context:""},
+      {english:"She was bred 21 days ago",spanish:"La inseminaron hace veintiuno d\u00edas",phonetic:"lah een-seh-mee-NAH-rohn AH-seh vehn-tee-OO-noh DEE-ahs",context:""},
+      {english:"Check for heat again",spanish:"Revise si est\u00e1 en calor otra vez",phonetic:"reh-VEE-seh see ehs-TAH ehn kah-LOR OH-trah vehs",context:""},
+      {english:"She's confirmed pregnant",spanish:"Est\u00e1 confirmada pre\u00f1ada",phonetic:"ehs-TAH kohn-feer-MAH-dah prehn-YAH-dah",context:""},
+      {english:"She's due in March",spanish:"Est\u00e1 programada para marzo",phonetic:"ehs-TAH proh-grah-MAH-dah PAH-rah MAHR-soh",context:""},
+      {english:"Dry her off next week",spanish:"Seq\u00faela la pr\u00f3xima semana",phonetic:"SEH-keh-lah lah PROHK-see-mah seh-MAH-nah",context:"Stop milking"},
+      {english:"Move her to the dry cow pen",spanish:"Mu\u00e9vala al corral de vacas secas",phonetic:"MWEH-vah-lah ahl koh-RRAHL deh VAH-kahs SEH-kahs",context:""},
+      {english:"She's close to calving",spanish:"Est\u00e1 cerca de parir",phonetic:"ehs-TAH SEHR-kah deh pah-REER",context:""},
+      {english:"Watch for signs of labor",spanish:"Est\u00e9 atento a se\u00f1ales de parto",phonetic:"ehs-TEH ah-TEHN-toh ah sehn-YAH-lehs deh PAHR-toh",context:""},
+      {english:"The calf is coming",spanish:"El becerro viene",phonetic:"ehl beh-SEH-rroh vee-EH-neh",context:""},
+      {english:"Call me when she starts calving",spanish:"Ll\u00e1meme cuando empiece a parir",phonetic:"YAH-meh-meh KWAHN-doh ehm-pee-EH-seh ah pah-REER",context:""},
+          {english:"She\'s standing to be mounted",spanish:"Se está dejando montar",phonetic:"seh ehs-TAH deh-HAHN-doh mohn-TAHR",context:"Standing heat indicator"},
+      {english:"Use the chalk marker on her tail head",spanish:"Use la tiza en la base de la cola",phonetic:"OO-seh lah TEE-sah ehn lah BAH-seh deh lah KOH-lah",context:"Heat detection aid"},
+      {english:"How many days since she calved?",spanish:"¿Cuántos días tiene desde que parió?",phonetic:"KWAHN-tohs DEE-ahs tee-EH-neh DEHS-deh keh pah-ree-OH",context:"Voluntary waiting period"},
+      {english:"She lost her calf",spanish:"Perdió su becerro",phonetic:"pehr-dee-OH soo beh-SEH-rroh",context:"Pregnancy loss"},
+      {english:"Separate the bull calves from the heifer calves",spanish:"Separe los machos de las hembras",phonetic:"seh-PAH-reh lohs MAH-chohs deh lahs EHM-brahs",context:"Calf management"},
+      {english:"She needs another breeding",spanish:"Necesita otra inseminación",phonetic:"neh-seh-SEE-tah OH-trah een-seh-mee-nah-see-OHN",context:"Repeat service"},
+      {english:"Check the calving pen every two hours",spanish:"Revise el corral de parto cada dos horas",phonetic:"reh-VEE-seh ehl koh-RRAHL deh PAHR-toh KAH-dah dohs OH-rahs",context:"Calving watch"},
+          {english:"Write her number on the breeding list",spanish:"Escriba su número en la lista de inseminación",phonetic:"ehs-KREE-bah soo NOO-meh-roh ehn lah LEES-tah deh een-seh-mee-nah-see-OHN",context:"Record keeping"},
+      {english:"The pregnancy rate is improving",spanish:"La tasa de preñez está mejorando",phonetic:"lah TAH-sah deh prehn-YEHS ehs-TAH meh-hoh-RAHN-doh",context:"Performance metric"},
+      {english:"She needs a pregnancy check",spanish:"Necesita chequeo de preñez",phonetic:"neh-seh-SEE-tah cheh-KEH-oh deh prehn-YEHS",context:"Vet visit"},
+    ],
+    specialty_crops: [
+      {english:"Plant the seeds here",spanish:"Siembre las semillas aqu\u00ed",phonetic:"see-EHM-breh lahs seh-MEE-yahs ah-KEE",context:""},
+      {english:"Space them 12 inches apart",spanish:"Espac\u00edelas a doce pulgadas",phonetic:"ehs-pah-SEE-eh-lahs ah DOH-seh pool-GAH-dahs",context:""},
+      {english:"Water this row",spanish:"Riegue esta hilera",phonetic:"ree-EH-geh EHS-tah ee-LEH-rah",context:""},
+      {english:"Pull the weeds by hand",spanish:"Arranque las hierbas a mano",phonetic:"ah-RRAHN-keh lahs ee-EHR-bahs ah MAH-noh",context:""},
+      {english:"Don't damage the roots",spanish:"No da\u00f1e las ra\u00edces",phonetic:"noh DAHN-yeh lahs rah-EE-sehs",context:""},
+      {english:"Harvest carefully",spanish:"Coseche con cuidado",phonetic:"koh-SEH-cheh kohn kwee-DAH-doh",context:""},
+      {english:"Put them in the bin",spanish:"P\u00f3ngalos en la caja",phonetic:"POHN-gah-lohs ehn lah KAH-hah",context:""},
+      {english:"Sort by size",spanish:"Clasifique por tama\u00f1o",phonetic:"klah-see-FEE-keh por tah-MAHN-yoh",context:""},
+      {english:"Remove the damaged ones",spanish:"Quite los da\u00f1ados",phonetic:"KEE-teh lohs dahn-YAH-dohs",context:""},
+      {english:"The cranberry beds need flooding",spanish:"Las camas de ar\u00e1ndano necesitan inundaci\u00f3n",phonetic:"lahs KAH-mahs deh ah-RAHN-dah-noh neh-seh-SEE-tahn ee-noon-dah-see-OHN",context:""},
+      {english:"Check the irrigation",spanish:"Revise el riego",phonetic:"reh-VEE-seh ehl ree-EH-goh",context:""},
+      {english:"Spray early morning",spanish:"Fumigue temprano en la ma\u00f1ana",phonetic:"foo-MEE-geh tehm-PRAH-noh ehn lah mah-NYAH-nah",context:"Less wind drift"},
+      {english:"Wear the respirator when spraying",spanish:"Use el respirador cuando fumigue",phonetic:"OO-seh ehl rehs-pee-rah-DOR KWAHN-doh foo-MEE-geh",context:""},
+      {english:"Wash your hands after handling chemicals",spanish:"L\u00e1vese las manos despu\u00e9s de usar qu\u00edmicos",phonetic:"LAH-veh-seh lahs MAH-nohs dehs-PWEHS deh oo-SAHR KEE-mee-kohs",context:""},
+      {english:"The greenhouse is too hot \u2014 open the vents",spanish:"El invernadero est\u00e1 muy caliente \u2014 abra las ventanas",phonetic:"ehl een-vehr-nah-DEH-roh ehs-TAH moo-ee kah-lee-EHN-teh AH-brah lahs vehn-TAH-nahs",context:""},
+      {english:"Cover the plants tonight \u2014 frost warning",spanish:"Cubra las plantas esta noche \u2014 hay alerta de helada",phonetic:"KOO-brah lahs PLAHN-tahs EHS-tah NOH-cheh eye ah-LEHR-tah deh eh-LAH-dah",context:""},
+      {english:"Handle ginseng carefully \u2014 the roots are fragile",spanish:"Maneje el ginseng con cuidado \u2014 las ra\u00edces son fr\u00e1giles",phonetic:"mah-NEH-heh ehl HEEN-sehng kohn kwee-DAH-doh lahs rah-EE-sehs sohn FRAH-hee-lehs",context:""},
+          {english:"The frost killed the plants",spanish:"La helada mató las plantas",phonetic:"lah eh-LAH-dah mah-TOH lahs PLAHN-tahs",context:"Weather damage"},
+      {english:"These plants need more fertilizer",spanish:"Estas plantas necesitan más fertilizante",phonetic:"EHS-tahs PLAHN-tahs neh-seh-SEE-tahn mahs fehr-tee-lee-SAHN-teh",context:"Nutrient management"},
+      {english:"Start the irrigation at 6 AM",spanish:"Empiece el riego a las seis de la mañana",phonetic:"ehm-pee-EH-seh ehl ree-EH-goh ah lahs SEH-ees deh lah mah-NYAH-nah",context:"Water management"},
+      {english:"The insects are damaging the crop",spanish:"Los insectos están dañando el cultivo",phonetic:"lohs een-SEHK-tohs ehs-TAHN dahn-YAHN-doh ehl kool-TEE-voh",context:"Pest problem"},
+      {english:"Pick only the red ones",spanish:"Corte solo los rojos",phonetic:"KOR-teh SOH-loh lohs ROH-hohs",context:"Selective harvest"},
+      {english:"Stack the crates carefully",spanish:"Apile las cajas con cuidado",phonetic:"ah-PEE-leh lahs KAH-hahs kohn kwee-DAH-doh",context:"Packing"},
+      {english:"The buyer wants them by size",spanish:"El comprador los quiere por tamaño",phonetic:"ehl kohm-prah-DOR lohs kee-EH-reh por tah-MAHN-yoh",context:"Grading"},
+      {english:"Load the truck with the bins",spanish:"Cargue el camión con las cajas",phonetic:"KAHR-geh ehl kah-mee-OHN kohn lahs KAH-hahs",context:"Shipping"},
+      {english:"Sharpen the pruning shears",spanish:"Afile las tijeras de podar",phonetic:"ah-FEE-leh lahs tee-HEH-rahs deh poh-DAHR",context:"Tool maintenance"},
+      {english:"Don\'t pick when the plants are wet",spanish:"No coseche cuando las plantas estén mojadas",phonetic:"noh koh-SEH-cheh KWAHN-doh lahs PLAHN-tahs ehs-TEHN moh-HAH-dahs",context:"Disease prevention"},
+      {english:"Turn on the pump for the cranberry beds",spanish:"Encienda la bomba para las camas de arándano",phonetic:"ehn-see-EHN-dah lah BOHM-bah PAH-rah lahs KAH-mahs deh ah-RAHN-dah-noh",context:"Cranberry flooding"},
+      {english:"Clean the pack shed before we start",spanish:"Limpie la empacadora antes de empezar",phonetic:"LEEM-pee-eh lah ehm-pah-kah-DOH-rah AHN-tehs deh ehm-peh-SAHR",context:"Food safety"},
+      {english:"Use the correct box for each grade",spanish:"Use la caja correcta para cada grado",phonetic:"OO-seh lah KAH-hah koh-RREHK-tah PAH-rah KAH-dah GRAH-doh",context:"Quality sorting"},
+          {english:"Label each box with the date",spanish:"Etiquete cada caja con la fecha",phonetic:"eh-tee-KEH-teh KAH-dah KAH-hah kohn lah FEH-chah",context:"Traceability"},
+      {english:"The truck leaves at 3 PM",spanish:"El camión sale a las tres de la tarde",phonetic:"ehl kah-mee-OHN SAH-leh ah lahs trehs deh lah TAHR-deh",context:"Shipping deadline"},
+      {english:"We need more workers for harvest",spanish:"Necesitamos más trabajadores para la cosecha",phonetic:"neh-seh-see-TAH-mohs mahs trah-bah-hah-DOH-rehs PAH-rah lah koh-SEH-chah",context:"Staffing for harvest"},
+    ],
+  },
+
+  dialogues: [
+    {
+      title_en: "Morning Milking Shift Start",
+      title_es: "Inicio del Turno de Orde\u00f1o",
+      context: "Manager greets worker, assigns tasks, reviews special cows",
+      lines: [
+        {speaker:"manager",english:"Good morning! How are you today?",spanish:"\u00a1Buenos d\u00edas! \u00bfC\u00f3mo est\u00e1s hoy?",phonetic:"BWEH-nohs DEE-ahs KOH-moh ehs-TAHS oy"},
+        {speaker:"worker",english:"Good morning. I'm fine, thank you.",spanish:"Buenos d\u00edas. Estoy bien, gracias.",phonetic:"BWEH-nohs DEE-ahs ehs-TOY bee-EHN GRAH-see-ahs"},
+        {speaker:"manager",english:"Today we're milking 120 cows.",spanish:"Hoy vamos a orde\u00f1ar ciento veinte vacas.",phonetic:"oy VAH-mohs ah or-dehn-YAHR see-EHN-toh VEHN-teh VAH-kahs"},
+        {speaker:"worker",english:"Okay. Is there anything special?",spanish:"Okay. \u00bfHay algo especial?",phonetic:"OH-keh eye AHL-goh ehs-peh-see-AHL"},
+        {speaker:"manager",english:"Yes. Cow 2345 was treated yesterday. Don't milk her.",spanish:"S\u00ed. La vaca 2345 fue tratada ayer. No la orde\u00f1e.",phonetic:"see lah VAH-kah dohs trehs KWAH-troh SEEN-koh fweh trah-TAH-dah ah-YEHR noh lah or-DEHN-yeh"},
+        {speaker:"worker",english:"Got it. I'll mark her.",spanish:"Entendido. La voy a marcar.",phonetic:"ehn-tehn-DEE-doh lah voy ah mahr-KAHR"},
+        {speaker:"manager",english:"Also, cow 1187 is limping. Check her hooves after milking.",spanish:"Tambi\u00e9n, la vaca 1187 est\u00e1 cojeando. Revise sus pezu\u00f1as despu\u00e9s de orde\u00f1ar.",phonetic:"tahm-bee-EHN lah VAH-kah OHN-seh OH-choh see-EH-teh ehs-TAH koh-heh-AHN-doh reh-VEE-seh soos peh-SOON-yahs dehs-PWEHS deh or-dehn-YAHR"},
+        {speaker:"worker",english:"I'll keep an eye on her. Should I move her to the hospital pen?",spanish:"La voy a observar. \u00bfLa muevo al corral de hospital?",phonetic:"lah voy ah ohb-sehr-VAHR lah MWEH-voh ahl koh-RRAHL deh ohs-pee-TAHL"},
+        {speaker:"manager",english:"Only if it looks serious. Let me know.",spanish:"Solo si se ve serio. Av\u00edseme.",phonetic:"SOH-loh see seh veh SEH-ree-oh ah-VEE-seh-meh"},
+        {speaker:"worker",english:"I will. I'll start bringing the cows in now.",spanish:"S\u00ed. Voy a empezar a traer las vacas ahora.",phonetic:"see voy ah ehm-peh-SAHR ah trah-EHR lahs VAH-kahs ah-OH-rah"},
+      ]
+    },
+    {
+      title_en: "Identifying a Sick Cow",
+      title_es: "Identificando una Vaca Enferma",
+      context: "Worker notices something wrong with a cow and reports to the manager",
+      lines: [
+        {speaker:"worker",english:"Excuse me. I think cow 3012 is sick.",spanish:"Disculpe. Creo que la vaca 3012 est\u00e1 enferma.",phonetic:"dees-KOOL-peh KREH-oh keh lah VAH-kah trehs SEH-roh OHN-seh dohs ehs-TAH ehn-FEHR-mah"},
+        {speaker:"manager",english:"What did you notice?",spanish:"\u00bfQu\u00e9 not\u00f3?",phonetic:"keh noh-TOH"},
+        {speaker:"worker",english:"She's not eating and her ears are drooping.",spanish:"No est\u00e1 comiendo y tiene las orejas ca\u00eddas.",phonetic:"noh ehs-TAH koh-mee-EHN-doh ee tee-EH-neh lahs oh-REH-hahs kah-EE-dahs"},
+        {speaker:"manager",english:"Good observation. Check her temperature.",spanish:"Buena observaci\u00f3n. T\u00f3mele la temperatura.",phonetic:"BWEH-nah ohb-sehr-vah-see-OHN TOH-meh-leh lah tehm-peh-rah-TOO-rah"},
+        {speaker:"worker",english:"It's 103.5. Is that a fever?",spanish:"Es 103.5. \u00bfEso es fiebre?",phonetic:"ehs see-EHN-toh trehs POON-toh SEEN-koh EH-soh ehs fee-EH-breh"},
+        {speaker:"manager",english:"Yes, that's high. Check her udder too.",spanish:"S\u00ed, est\u00e1 alta. Revise su ubre tambi\u00e9n.",phonetic:"see ehs-TAH AHL-tah reh-VEE-seh soo OO-breh tahm-bee-EHN"},
+        {speaker:"worker",english:"Her left rear quarter looks swollen.",spanish:"Su cuarto trasero izquierdo se ve hinchado.",phonetic:"soo KWAHR-toh trah-SEH-roh ees-kee-EHR-doh seh veh een-CHAH-doh"},
+        {speaker:"manager",english:"It could be mastitis. Move her to the hospital pen.",spanish:"Puede ser mastitis. Mu\u00e9vala al corral de hospital.",phonetic:"PWEH-deh sehr mahs-TEE-tees MWEH-vah-lah ahl koh-RRAHL deh ohs-pee-TAHL"},
+        {speaker:"worker",english:"Should I call the vet?",spanish:"\u00bfLlamo al veterinario?",phonetic:"YAH-moh ahl veh-teh-ree-NAH-ree-oh"},
+        {speaker:"manager",english:"Yes, please call. And don't milk that quarter.",spanish:"S\u00ed, por favor llame. Y no orde\u00f1e ese cuarto.",phonetic:"see por fah-VOR YAH-meh ee noh or-DEHN-yeh EH-seh KWAHR-toh"},
+      ]
+    },
+    {
+      title_en: "Training New Employee on Milking",
+      title_es: "Entrenando a un Nuevo Empleado para Orde\u00f1ar",
+      context: "Manager walks a new worker through the milking process step by step",
+      lines: [
+        {speaker:"manager",english:"Welcome. I'm going to teach you how to milk.",spanish:"Bienvenido. Le voy a ense\u00f1ar c\u00f3mo orde\u00f1ar.",phonetic:"bee-ehn-veh-NEE-doh leh voy ah ehn-sehn-YAHR KOH-moh or-dehn-YAHR"},
+        {speaker:"worker",english:"Thank you. I'm ready to learn.",spanish:"Gracias. Estoy listo para aprender.",phonetic:"GRAH-see-ahs ehs-TOY LEES-toh PAH-rah ah-prehn-DEHR"},
+        {speaker:"manager",english:"First, always wear your gloves.",spanish:"Primero, siempre use sus guantes.",phonetic:"pree-MEH-roh see-EHM-preh OO-seh soos GWAHN-tehs"},
+        {speaker:"manager",english:"Strip each teat three times. Watch for clots.",spanish:"Despunte cada pez\u00f3n tres veces. Fije si hay grumos.",phonetic:"dehs-POON-teh KAH-dah peh-SOHN trehs VEH-sehs FEE-heh see eye GROO-mohs"},
+        {speaker:"worker",english:"What if I see something abnormal?",spanish:"\u00bfQu\u00e9 hago si veo algo anormal?",phonetic:"keh AH-goh see VEH-oh AHL-goh ah-nor-MAHL"},
+        {speaker:"manager",english:"Mark the cow and tell me. Don't milk her.",spanish:"Marque la vaca y av\u00edseme. No la orde\u00f1e.",phonetic:"MAHR-keh lah VAH-kah ee ah-VEE-seh-meh noh lah or-DEHN-yeh"},
+        {speaker:"manager",english:"After stripping, dip the teats. Wait 30 seconds.",spanish:"Despu\u00e9s de despuntar, selle los pezones. Espere 30 segundos.",phonetic:"dehs-PWEHS deh dehs-poon-TAHR SEH-yeh lohs peh-SOH-nehs ehs-PEH-reh TREHN-tah seh-GOON-dohs"},
+        {speaker:"manager",english:"Then wipe clean and dry. One towel per cow.",spanish:"Luego limpie y seque. Una toalla por vaca.",phonetic:"LWEH-goh LEEM-pee-eh ee SEH-keh OO-nah toh-AH-yah por VAH-kah"},
+        {speaker:"worker",english:"Understood. Then I attach the unit?",spanish:"Entendido. \u00bfDespu\u00e9s conecto la unidad?",phonetic:"ehn-tehn-DEE-doh dehs-PWEHS koh-NEHK-toh lah oo-nee-DAHD"},
+        {speaker:"manager",english:"Yes. Make sure it's aligned and doesn't fall. Watch me.",spanish:"S\u00ed. Aseg\u00farese de que est\u00e9 alineada y no se caiga. Obs\u00e9rveme.",phonetic:"see ah-seh-GOO-reh-seh deh keh ehs-TEH ah-lee-neh-AH-dah ee noh seh KAH-ee-gah ohb-SEHR-veh-meh"},
+        {speaker:"worker",english:"Got it. And after milking?",spanish:"Entendido. \u00bfY despu\u00e9s de orde\u00f1ar?",phonetic:"ehn-tehn-DEE-doh ee dehs-PWEHS deh or-dehn-YAHR"},
+        {speaker:"manager",english:"Dip the teats again with the blue dip. Then let her go.",spanish:"Selle los pezones otra vez con el sellador azul. Luego d\u00e9jela ir.",phonetic:"SEH-yeh lohs peh-SOH-nehs OH-trah vehs kohn ehl seh-yah-DOR ah-SOOL LWEH-goh DEH-heh-lah eer"},
+      ]
+    },
+    {
+      title_en: "Scheduling Discussion",
+      title_es: "Discusi\u00f3n del Horario",
+      context: "Manager discusses shift changes and availability with a worker",
+      lines: [
+        {speaker:"manager",english:"I need to talk about the schedule.",spanish:"Necesito hablar sobre el horario.",phonetic:"neh-seh-SEE-toh ah-BLAHR SOH-breh ehl oh-RAH-ree-oh"},
+        {speaker:"worker",english:"Sure, what's going on?",spanish:"Claro, \u00bfqu\u00e9 pasa?",phonetic:"KLAH-roh keh PAH-sah"},
+        {speaker:"manager",english:"Can you work Saturday this week?",spanish:"\u00bfPuedes trabajar el s\u00e1bado esta semana?",phonetic:"PWEH-dehs trah-bah-HAHR ehl SAH-bah-doh EHS-tah seh-MAH-nah"},
+        {speaker:"worker",english:"Yes, I can. What time?",spanish:"S\u00ed, puedo. \u00bfA qu\u00e9 hora?",phonetic:"see PWEH-doh ah keh OH-rah"},
+        {speaker:"manager",english:"Same time, 5 AM. You'll get overtime pay.",spanish:"La misma hora, cinco de la ma\u00f1ana. Le pagar\u00e1n horas extra.",phonetic:"lah MEES-mah OH-rah SEEN-koh deh lah mah-NYAH-nah leh pah-gah-RAHN OH-rahs EHKS-trah"},
+        {speaker:"worker",english:"Good. And my day off will be Monday instead?",spanish:"Bien. \u00bfY mi d\u00eda libre ser\u00e1 el lunes?",phonetic:"bee-EHN ee mee DEE-ah LEE-breh seh-RAH ehl LOO-nehs"},
+        {speaker:"manager",english:"Yes, Monday off. I'll update the schedule.",spanish:"S\u00ed, lunes libre. Voy a actualizar el horario.",phonetic:"see LOO-nehs LEE-breh voy ah ahk-too-ah-lee-SAHR ehl oh-RAH-ree-oh"},
+        {speaker:"worker",english:"Thank you for letting me know.",spanish:"Gracias por avisarme.",phonetic:"GRAH-see-ahs por ah-vee-SAHR-meh"},
+      ]
+    },
+    {
+      title_en: "Equipment Breakdown",
+      title_es: "Falla de Equipo",
+      context: "Worker reports a mechanical problem and manager helps troubleshoot",
+      lines: [
+        {speaker:"worker",english:"There's a problem. The scraper is stuck.",spanish:"Hay un problema. El raspador est\u00e1 atorado.",phonetic:"eye oon proh-BLEH-mah ehl rahs-pah-DOR ehs-TAH ah-toh-RAH-doh"},
+        {speaker:"manager",english:"Where is it stuck? Show me.",spanish:"\u00bfD\u00f3nde se ator\u00f3? Mu\u00e9streme.",phonetic:"DOHN-deh seh ah-toh-ROH MWEHS-treh-meh"},
+        {speaker:"worker",english:"In the far alley, near the end.",spanish:"En el pasillo de atr\u00e1s, cerca del final.",phonetic:"ehn ehl pah-SEE-yoh deh ah-TRAHS SEHR-kah dehl fee-NAHL"},
+        {speaker:"manager",english:"Did you turn it off?",spanish:"\u00bfLo apag\u00f3?",phonetic:"loh ah-pah-GOH"},
+        {speaker:"worker",english:"Yes, I turned it off right away.",spanish:"S\u00ed, lo apagu\u00e9 inmediatamente.",phonetic:"see loh ah-pah-GEH een-meh-dee-ah-tah-MEHN-teh"},
+        {speaker:"manager",english:"Good. It might be the chain. Let me look.",spanish:"Bien. Puede ser la cadena. D\u00e9jeme ver.",phonetic:"bee-EHN PWEH-deh sehr lah kah-DEH-nah DEH-heh-meh vehr"},
+        {speaker:"manager",english:"Yes, the chain came off. I need the wrench.",spanish:"S\u00ed, la cadena se sali\u00f3. Necesito la llave.",phonetic:"see lah kah-DEH-nah seh sah-lee-OH neh-seh-SEE-toh lah YAH-veh"},
+        {speaker:"worker",english:"I'll get it. It's in the tool room.",spanish:"Yo la traigo. Est\u00e1 en el cuarto de herramientas.",phonetic:"yoh lah TRAH-ee-goh ehs-TAH ehn ehl KWAHR-toh deh eh-rrah-mee-EHN-tahs"},
+        {speaker:"manager",english:"Thanks. While I fix this, scrape that alley by hand.",spanish:"Gracias. Mientras arreglo esto, raspe ese pasillo a mano.",phonetic:"GRAH-see-ahs mee-EHN-trahs ah-RREH-gloh EHS-toh RAHS-peh EH-seh pah-SEE-yoh ah MAH-noh"},
+        {speaker:"worker",english:"Understood. I'll use the shovel.",spanish:"Entendido. Voy a usar la pala.",phonetic:"ehn-tehn-DEE-doh voy ah oo-SAHR lah PAH-lah"},
+      ]
+    },
+    {
+      title_en: "Calf Care Routine",
+      title_es: "Rutina de Cuidado de Becerros",
+      context: "Manager walks through calf feeding and health checks",
+      lines: [
+        {speaker:"manager",english:"Let's check the calves. Start with the youngest ones.",spanish:"Vamos a revisar los becerros. Empiece con los m\u00e1s peque\u00f1os.",phonetic:"VAH-mohs ah reh-vee-SAHR lohs beh-SEH-rrohs ehm-pee-EH-seh kohn lohs mahs peh-KEHN-yohs"},
+        {speaker:"worker",english:"Should I mix the milk replacer now?",spanish:"\u00bfMezclo el sustituto de leche ahora?",phonetic:"MEHS-kloh ehl soos-tee-TOO-toh deh LEH-cheh ah-OH-rah"},
+        {speaker:"manager",english:"Yes. Two quarts per calf, warm water.",spanish:"S\u00ed. Dos cuartos por becerro, agua tibia.",phonetic:"see dohs KWAHR-tohs por beh-SEH-rroh AH-gwah TEE-bee-ah"},
+        {speaker:"worker",english:"This calf doesn't want to drink.",spanish:"Este becerro no quiere tomar.",phonetic:"EHS-teh beh-SEH-rroh noh kee-EH-reh toh-MAHR"},
+        {speaker:"manager",english:"Check if he has diarrhea. Feel his ears.",spanish:"Revise si tiene diarrea. Toque sus orejas.",phonetic:"reh-VEE-seh see tee-EH-neh dee-ah-RREH-ah TOH-keh soos oh-REH-hahs"},
+        {speaker:"worker",english:"His ears are cold. And yes, diarrhea.",spanish:"Sus orejas est\u00e1n fr\u00edas. Y s\u00ed, tiene diarrea.",phonetic:"soos oh-REH-hahs ehs-TAHN FREE-ahs ee see tee-EH-neh dee-ah-RREH-ah"},
+        {speaker:"manager",english:"He's dehydrated. Give electrolytes, not milk replacer.",spanish:"Est\u00e1 deshidratado. D\u00e9le electrolitos, no sustituto de leche.",phonetic:"ehs-TAH dehs-ee-drah-TAH-doh DEH-leh eh-lehk-troh-LEE-tohs noh soos-tee-TOO-toh deh LEH-cheh"},
+        {speaker:"worker",english:"How much?",spanish:"\u00bfCu\u00e1nto?",phonetic:"KWAHN-toh"},
+        {speaker:"manager",english:"Two quarts now, and again in four hours.",spanish:"Dos cuartos ahora, y otra vez en cuatro horas.",phonetic:"dohs KWAHR-tohs ah-OH-rah ee OH-trah vehs ehn KWAH-troh OH-rahs"},
+        {speaker:"worker",english:"I'll mark him so we remember.",spanish:"Lo voy a marcar para que nos acordemos.",phonetic:"loh voy ah mahr-KAHR PAH-rah keh nohs ah-kor-DEH-mohs"},
+      ]
+    },
+    {
+      title_en: "Harvest Day \u2014 Specialty Crops",
+      title_es: "D\u00eda de Cosecha \u2014 Cultivos Especiales",
+      context: "Crew lead assigns harvest tasks to workers",
+      lines: [
+        {speaker:"manager",english:"Good morning everyone. Today we harvest the snap beans.",spanish:"Buenos d\u00edas a todos. Hoy cosechamos los ejotes.",phonetic:"BWEH-nohs DEE-ahs ah TOH-dohs oy koh-seh-CHAH-mohs lohs eh-HOH-tehs"},
+        {speaker:"worker",english:"Which rows do I work?",spanish:"\u00bfCu\u00e1les hileras me tocan?",phonetic:"KWAH-lehs ee-LEH-rahs meh TOH-kahn"},
+        {speaker:"manager",english:"Start with rows one through ten. Pick only the ripe ones.",spanish:"Empiece con las hileras uno a diez. Corte solo los maduros.",phonetic:"ehm-pee-EH-seh kohn lahs ee-LEH-rahs OO-noh ah dee-EHS KOR-teh SOH-loh lohs mah-DOO-rohs"},
+        {speaker:"worker",english:"Where do I put them?",spanish:"\u00bfD\u00f3nde los pongo?",phonetic:"DOHN-deh lohs POHN-goh"},
+        {speaker:"manager",english:"In the green bins. Don't overfill them.",spanish:"En las cajas verdes. No las llene demasiado.",phonetic:"ehn lahs KAH-hahs VEHR-dehs noh lahs YEH-neh deh-mah-see-AH-doh"},
+        {speaker:"worker",english:"Should I remove the damaged ones?",spanish:"\u00bfQuito los da\u00f1ados?",phonetic:"KEE-toh lohs dahn-YAH-dohs"},
+        {speaker:"manager",english:"Yes, remove any with spots or damage. Quality first.",spanish:"S\u00ed, quite los que tengan manchas o da\u00f1o. La calidad primero.",phonetic:"see KEE-teh lohs keh TEHN-gahn MAHN-chahs oh DAHN-yoh lah kah-lee-DAHD pree-MEH-roh"},
+        {speaker:"worker",english:"It's getting hot. Can we take a water break?",spanish:"Est\u00e1 haciendo calor. \u00bfPodemos tomar agua?",phonetic:"ehs-TAH ah-see-EHN-doh kah-LOR poh-DEH-mohs toh-MAHR AH-gwah"},
+        {speaker:"manager",english:"Yes, drink water every hour. Heat stress is dangerous.",spanish:"S\u00ed, tomen agua cada hora. El golpe de calor es peligroso.",phonetic:"see TOH-mehn AH-gwah KAH-dah OH-rah ehl GOHL-peh deh kah-LOR ehs peh-lee-GROH-soh"},
+        {speaker:"worker",english:"Understood. I'll keep working.",spanish:"Entendido. Sigo trabajando.",phonetic:"ehn-tehn-DEE-doh SEE-goh trah-bah-HAHN-doh"},
+      ]
+    },
+  ],
+
+  training_scripts: [
+    {
+      id: "parlor-sanitation",
+      title_en: "Milking Parlor Sanitation",
+      title_es: "Limpieza de la Sala de Orde\u00f1o",
+      desc: "Complete parlor cleaning protocol after each milking",
+      steps: [
+        {step:1,english:"Remove all milking units from the stalls",spanish:"Retire todas las unidades de orde\u00f1o de los puestos",visual_aid:"Point to each unit holder"},
+        {step:2,english:"Rinse the entire parlor floor with water",spanish:"Enjuague todo el piso de la sala con agua",visual_aid:"Start from the back, move to the drain"},
+        {step:3,english:"Scrape manure from the stalls and platform",spanish:"Raspe el esti\u00e9rcol de los puestos y la plataforma",visual_aid:"Use the flat scraper for best results"},
+        {step:4,english:"Apply detergent to all parlor surfaces",spanish:"Aplique detergente a todas las superficies de la sala",visual_aid:"Use the foaming applicator"},
+        {step:5,english:"Let the detergent sit for 10 minutes",spanish:"Deje el detergente por diez minutos",visual_aid:"Do not rinse early \u2014 contact time matters"},
+        {step:6,english:"Scrub the stall dividers and rails",spanish:"Talle los separadores y barandales de los puestos",visual_aid:"Use the brush, not just the water"},
+        {step:7,english:"Rinse everything thoroughly with clean water",spanish:"Enjuague todo bien con agua limpia",visual_aid:"Rinse from top to bottom"},
+        {step:8,english:"Run the pipeline rinse cycle",spanish:"Corra el ciclo de enjuague de la tuber\u00eda",visual_aid:"Check the water temperature \u2014 must be hot"},
+        {step:9,english:"Run the detergent wash cycle",spanish:"Corra el ciclo de lavado con detergente",visual_aid:"Check the chemical concentration"},
+        {step:10,english:"Run the acid rinse cycle",spanish:"Corra el ciclo de enjuague \u00e1cido",visual_aid:"Prevents mineral buildup"},
+        {step:11,english:"Check and replace the milk filter",spanish:"Revise y cambie el filtro de leche",visual_aid:"New filter every milking"},
+        {step:12,english:"Inspect all rubber parts for wear",spanish:"Inspeccione todas las partes de goma por desgaste",visual_aid:"Replace cracked or worn liners"},
+      ]
+    },
+    {
+      id: "new-employee-milking",
+      title_en: "New Employee Milking Procedure",
+      title_es: "Procedimiento de Orde\u00f1o para Nuevos Empleados",
+      desc: "Step-by-step milking walkthrough for new hires",
+      steps: [
+        {step:1,english:"Put on clean gloves and apron before starting",spanish:"P\u00f3ngase guantes limpios y delantal antes de empezar",visual_aid:"Hygiene is critical \u2014 show where supplies are"},
+        {step:2,english:"Bring the first group of cows into the holding pen",spanish:"Traiga el primer grupo de vacas al corral de espera",visual_aid:"Move cows calmly \u2014 do not yell or rush them"},
+        {step:3,english:"Let the cows walk into the parlor stalls",spanish:"Deje que las vacas caminen a los puestos de la sala",visual_aid:"They know the routine \u2014 be patient"},
+        {step:4,english:"Strip each teat 3 times into a strip cup",spanish:"Despunte cada pez\u00f3n 3 veces en el vaso de despunte",visual_aid:"Look for clots, blood, or watery milk"},
+        {step:5,english:"Apply pre-dip to all four teats",spanish:"Aplique pre-sellador a los cuatro pezones",visual_aid:"Make sure to cover each teat completely"},
+        {step:6,english:"Wait 30 seconds for the pre-dip to work",spanish:"Espere treinta segundos para que el pre-sellador act\u00fae",visual_aid:"Use this time to prepare the next cow"},
+        {step:7,english:"Wipe each teat clean and dry with individual towel",spanish:"Limpie y seque cada pez\u00f3n con toalla individual",visual_aid:"One towel per cow \u2014 never share towels"},
+        {step:8,english:"Attach the milking unit within 60 seconds of wiping",spanish:"Conecte la unidad de orde\u00f1o dentro de 60 segundos despu\u00e9s de limpiar",visual_aid:"Timing matters for milk letdown"},
+        {step:9,english:"Watch for unit alignment and liner slips",spanish:"Observe la alineaci\u00f3n de la unidad y que no resbalen las pezoneras",visual_aid:"Readjust if needed \u2014 prevent air leaks"},
+        {step:10,english:"When milk flow stops, remove the unit gently",spanish:"Cuando pare el flujo de leche, retire la unidad suavemente",visual_aid:"Do not leave units on too long \u2014 damages teats"},
+        {step:11,english:"Apply post-dip to all four teats immediately",spanish:"Aplique post-sellador a los cuatro pezones inmediatamente",visual_aid:"Use the blue dip \u2014 cover each teat completely"},
+        {step:12,english:"Release the cow and let her exit calmly",spanish:"Suelte la vaca y d\u00e9jela salir con calma",visual_aid:"Do not rush \u2014 teats need to close"},
+      ]
+    },
+    {
+      id: "calf-feeding",
+      title_en: "Calf Feeding Protocol",
+      title_es: "Protocolo de Alimentaci\u00f3n de Becerros",
+      desc: "Proper feeding for calves from birth through weaning",
+      steps: [
+        {step:1,english:"Newborns must receive colostrum within 2 hours of birth",spanish:"Los reci\u00e9n nacidos deben recibir calostro dentro de 2 horas despu\u00e9s de nacer",visual_aid:"This is critical \u2014 colostrum saves lives"},
+        {step:2,english:"Feed 4 quarts of colostrum in the first feeding",spanish:"Alimente 4 cuartos de calostro en la primera toma",visual_aid:"Use the esophageal tube if the calf won't suck"},
+        {step:3,english:"After 24 hours, switch to milk replacer",spanish:"Despu\u00e9s de 24 horas, cambie a sustituto de leche",visual_aid:"Follow the mixing directions on the bag"},
+        {step:4,english:"Mix milk replacer with warm water (110\u00b0F)",spanish:"Mezcle el sustituto de leche con agua tibia (110\u00b0F)",visual_aid:"Use the thermometer \u2014 not too hot, not too cold"},
+        {step:5,english:"Feed 2 quarts per calf, twice per day",spanish:"Alimente 2 cuartos por becerro, dos veces al d\u00eda",visual_aid:"Morning and evening, same times every day"},
+        {step:6,english:"Always clean bottles and nipples after each feeding",spanish:"Siempre limpie las botellas y mamilas despu\u00e9s de cada toma",visual_aid:"Bacteria grows fast in dirty equipment"},
+        {step:7,english:"Provide fresh water and calf starter grain from day 3",spanish:"Ofrezca agua fresca y grano iniciador desde el d\u00eda 3",visual_aid:"Encourage early grain intake for rumen development"},
+        {step:8,english:"Check each calf for signs of illness daily",spanish:"Revise cada becerro por se\u00f1ales de enfermedad diariamente",visual_aid:"Check ears, nose, eyes, and manure"},
+        {step:9,english:"If diarrhea: give electrolytes, do NOT stop milk replacer",spanish:"Si tiene diarrea: d\u00e9 electrolitos, NO suspenda el sustituto de leche",visual_aid:"Give electrolytes between regular feedings"},
+        {step:10,english:"Record all treatments and health observations",spanish:"Registre todos los tratamientos y observaciones de salud",visual_aid:"Use the calf health log \u2014 on the clipboard"},
+      ]
+    },
+    {
+      id: "chemical-safety",
+      title_en: "Chemical / Pesticide Safety for Crop Workers",
+      title_es: "Seguridad con Qu\u00edmicos / Pesticidas para Trabajadores de Campo",
+      desc: "Essential safety protocol for handling chemicals and pesticides",
+      steps: [
+        {step:1,english:"Always read the chemical label before using any product",spanish:"Siempre lea la etiqueta del qu\u00edmico antes de usar cualquier producto",visual_aid:"If you can't read it, ask your supervisor"},
+        {step:2,english:"Wear the correct PPE: gloves, respirator, coveralls, boots",spanish:"Use el equipo de protecci\u00f3n correcto: guantes, respirador, overol, botas",visual_aid:"No shortcuts \u2014 PPE protects your health"},
+        {step:3,english:"Never eat, drink, or smoke while handling chemicals",spanish:"Nunca coma, beba, o fume mientras maneja qu\u00edmicos",visual_aid:"Chemicals can enter your body through your mouth"},
+        {step:4,english:"Mix chemicals outdoors or in well-ventilated areas only",spanish:"Mezcle qu\u00edmicos solamente al aire libre o en \u00e1reas bien ventiladas",visual_aid:"Fumes in enclosed spaces are extremely dangerous"},
+        {step:5,english:"Do not spray when it's windy",spanish:"No fumigue cuando haya viento",visual_aid:"Wind causes chemical drift to other areas and people"},
+        {step:6,english:"Spray early morning or late evening when wind is calm",spanish:"Fumigue temprano en la ma\u00f1ana o en la tarde cuando el viento est\u00e9 en calma",visual_aid:"Best results and safest for workers"},
+        {step:7,english:"Know where the eyewash station and first aid kit are",spanish:"Sepa d\u00f3nde est\u00e1n la estaci\u00f3n de lavado de ojos y el botiqu\u00edn",visual_aid:"Show new employees on day one"},
+        {step:8,english:"If chemicals touch your skin, wash immediately with soap and water",spanish:"Si los qu\u00edmicos tocan su piel, l\u00e1vese inmediatamente con jab\u00f3n y agua",visual_aid:"Don't wait \u2014 wash right away"},
+        {step:9,english:"If chemicals get in your eyes, use the eyewash for 15 minutes",spanish:"Si los qu\u00edmicos entran en sus ojos, use el lavado de ojos por 15 minutos",visual_aid:"Then get medical help immediately"},
+        {step:10,english:"After spraying, wash all equipment and store chemicals properly",spanish:"Despu\u00e9s de fumigar, lave todo el equipo y guarde los qu\u00edmicos correctamente",visual_aid:"Locked storage \u2014 away from food and children"},
+        {step:11,english:"Remove and wash all PPE and work clothes separately",spanish:"Qu\u00edtese y lave todo el equipo de protecci\u00f3n y ropa de trabajo por separado",visual_aid:"Do not wash with regular laundry"},
+        {step:12,english:"Report any spills, exposure, or illness to your supervisor immediately",spanish:"Reporte cualquier derrame, exposici\u00f3n, o enfermedad a su supervisor inmediatamente",visual_aid:"Your health comes first \u2014 always report"},
+      ]
+    },
+  ],
+
+  quiz: [
+    {type:"multiple_choice",prompt:"What is the Spanish word for 'udder'?",options:["Pez\u00f3n","Ubre","Pata","Cola"],correct:1,hint:"It refers to the milk-producing organ"},
+    {type:"translate_to_spanish",prompt:"Translate: 'Check the bulk tank temperature'",answer:"Revise la temperatura del tanque",accept:["revise la temperatura del tanque","revise la temperatura","cheque la temperatura del tanque"],hint:"Revise = check, tanque = tank"},
+    {type:"translate_to_english",prompt:"Translate: 'Esta vaca est\u00e1 enferma'",answer:"This cow is sick",accept:["this cow is sick","the cow is sick","this cow is ill"],hint:"enferma = sick or ill"},
+    {type:"fill_in_blank",prompt:"Complete: 'P\u00f3ngase los ____' (Put on your gloves)",answer:"guantes",accept:["guantes"],hint:"Starts with 'gu'"},
+    {type:"multiple_choice",prompt:"What does 'orde\u00f1ar' mean?",options:["To feed","To clean","To milk","To move"],correct:2,hint:"The core activity in the parlor"},
+    {type:"scenario",prompt:"A cow has a swollen udder and abnormal milk. What do you say to your supervisor?",answer:"Esta vaca tiene la ubre hinchada y la leche anormal",accept:["ubre hinchada","leche anormal","mastitis","vaca enferma"],hint:"Describe what you see: hinchada = swollen, anormal = abnormal"},
+    {type:"multiple_choice",prompt:"How do you say 'Don't skip this step' in Spanish?",options:["No se salte este paso","No haga este paso","Salte este paso","Este paso es f\u00e1cil"],correct:0,hint:"saltar = to skip, paso = step"},
+    {type:"sequence",prompt:"Put the milking steps in the correct order:",options:["Strip the teats","Apply pre-dip","Wait 30 seconds","Wipe teats dry","Attach the unit"],correct:[0,1,2,3,4],hint:"Think about the cleaning sequence before attaching"},
+    {type:"translate_to_spanish",prompt:"Translate: 'Wear the respirator when spraying'",answer:"Use el respirador cuando fumigue",accept:["use el respirador cuando fumigue","use el respirador","pongase el respirador cuando fumigue"],hint:"Use = wear/use, fumigar = to spray"},
+    {type:"multiple_choice",prompt:"'Becerro' refers to which animal?",options:["Cow","Heifer","Calf","Bull"],correct:2,hint:"A young animal that needs milk replacer"},
+  ],
+
+  cultural_notes: [
+    {topic:"Use of Usted vs. T\u00fa",note:"In Mexican Spanish, 'usted' (formal you) shows respect. Use it with people you don't know well, older workers, or in professional settings. 'T\u00fa' (informal you) is for close relationships. When in doubt, start with 'usted' \u2014 the other person will let you know if they prefer 't\u00fa'."},
+    {topic:"Greetings Matter",note:"In Latin American culture, greeting everyone personally at the start of the day is important. A simple 'Buenos d\u00edas' with eye contact shows respect. Skipping greetings can seem rude, even if you're in a hurry. Take 30 seconds to greet each person."},
+    {topic:"Family and Community",note:"Many agricultural workers send money home to support family. Asking about their family shows you care. Phrases like '\u00bfC\u00f3mo est\u00e1 su familia?' (How is your family?) build trust and rapport."},
+    {topic:"Indirect Communication Style",note:"Some workers may say 's\u00ed' to show they're listening, not necessarily that they understand. Ask them to demonstrate a task rather than just asking '\u00bfentiende?' (do you understand?). Saying 'mu\u00e9streme' (show me) is more effective."},
+    {topic:"Regional Vocabulary Differences",note:"Spanish varies by country. A worker from Mexico, Guatemala, and Honduras may use different words for the same thing. For example: 'truck' can be 'troca' (Mexican slang), 'cami\u00f3n', or 'carro'. Be flexible and learn what your specific team uses."},
+    {topic:"Meal Times and Food",note:"Sharing food is deeply cultural. If a worker offers you food, accepting (or at least thanking them warmly) builds goodwill. The main meal in many Latin cultures is 'la comida' at midday, not dinner."},
+    {topic:"Religious and Cultural Holidays",note:"Many workers celebrate Guadalupe Day (Dec 12), D\u00eda de los Muertos (Nov 1-2), and other cultural holidays. Being aware of these dates helps with scheduling and shows respect. Some workers may request specific days off for celebrations."},
+    {topic:"Patience with Language",note:"Learning a new language takes time for everyone. Speak clearly, use simple sentences, and avoid slang. Gestures and demonstrations help greatly. Even basic Spanish effort from a manager earns significant respect and trust from the team."},
+  ],
+};
+
+// ============================================================
+// APP LOGIC
+// ============================================================
+
+let currentScreen = 'home';
+let screenHistory = ['home'];
+let currentDialogueIdx = 0;
+let currentDialogueLines = [];
+let visibleLines = 1;
+let currentQuizIdx = 0;
+let quizQuestions = [];
+let quizAnswers = [];
+let selectedOptionIdx = null;
+let currentTrainingIdx = 0;
+
+function loadModule() {
+  const v = MODULE.core_vocabulary;
+  const totalPhrases = Object.values(MODULE.essential_phrases).reduce((s, a) => s + a.length, 0);
+  document.getElementById('homeStats').textContent =
+    v.length + ' vocabulary \u2022 ' + totalPhrases + '+ phrases \u2022 ' + MODULE.dialogues.length + ' dialogues';
+  document.getElementById('vocabCount').textContent = v.length + ' words';
+  document.getElementById('phraseCount').textContent = totalPhrases + ' phrases';
+  document.getElementById('dialogueCount').textContent = MODULE.dialogues.length + ' conversations';
+  document.getElementById('trainingCount').textContent = MODULE.training_scripts.length + ' scripts';
+  document.getElementById('quizCount').textContent = MODULE.quiz.length + ' questions';
+  document.getElementById('cultureCount').textContent = MODULE.cultural_notes.length + ' tips';
+
+  buildCategoryPills();
+  buildPhraseCategoryMenu();
+  buildDialoguePickList();
+  buildTrainingPickList();
+  buildCultureCards();
+}
+
+function navigateTo(screenId) {
+  screenHistory.push(screenId);
+  showScreen(screenId);
+}
+
+function goBack() {
+  if (screenHistory.length > 1) {
+    screenHistory.pop();
+    showScreen(screenHistory[screenHistory.length - 1]);
+  }
+}
+
+function navTo(screenId) {
+  screenHistory = ['home'];
+  if (screenId !== 'home') screenHistory.push(screenId);
+  if (screenId === 'quick-ref') {
+    toggleSearch();
+    return;
+  }
+  showScreen(screenId);
+}
+
+function showScreen(screenId) {
+  currentScreen = screenId;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('searchResults').classList.remove('active');
+  const screen = document.getElementById('screen-' + screenId);
+  if (screen) screen.classList.add('active');
+  const titles = {
+    'home': ['WI Ag Spanish', 'Farm Language Trainer'],
+    'module-menu': ['Dairy & Crops', 'Module Overview'],
+    'vocabulary': ['Vocabulary', 'All Categories'],
+    'phrases-menu': ['Phrases', 'Select a Category'],
+    'phrases': ['Phrases', ''],
+    'dialogues-menu': ['Dialogues', 'Practice Conversations'],
+    'dialogue': ['Dialogue', ''],
+    'training-menu': ['Training', 'Select a Script'],
+    'training': ['Training Script', ''],
+    'quiz': ['Quiz', 'Test Your Knowledge'],
+    'culture': ['Cultural Notes', 'Communication Tips'],
+  };
+  const [title, sub] = titles[screenId] || ['WI Ag Spanish', ''];
+  document.getElementById('headerTitle').textContent = title;
+  document.getElementById('headerSubtitle').textContent = sub;
+  const backBtn = document.getElementById('backBtn');
+  backBtn.classList.toggle('visible', screenId !== 'home');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const navMap = {
+    'home':'nav-home','module-menu':'nav-home',
+    'vocabulary':'nav-vocabulary','phrases-menu':'nav-phrases-menu',
+    'phrases':'nav-phrases-menu','dialogues-menu':'nav-home',
+    'dialogue':'nav-home','training-menu':'nav-home','training':'nav-home',
+    'quiz':'nav-quiz','culture':'nav-home'
+  };
+  const navId = navMap[screenId];
+  if (navId) document.getElementById(navId)?.classList.add('active');
+  if (screenId === 'vocabulary') buildVocabList();
+  if (screenId === 'quiz') initQuiz();
+  window.scrollTo(0, 0);
+}
+
+// \u2500\u2500 Text-to-Speech \u2500\u2500
+function speak(text) {
+  if ('speechSynthesis' in window) {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'es-MX';
+    u.rate = 0.85;
+    speechSynthesis.speak(u);
+  }
+}
+
+function speakBtn(text) {
+  return '<button class="speak-pill" onclick="event.stopPropagation();speak(\'' + text.replace(/'/g, "\\'").replace(/"/g, '&quot;') + '\')" title="Listen">\ud83d\udd0a Listen</button>';
+}
+
+// \u2500\u2500 Vocabulary \u2500\u2500
+function buildCategoryPills() {
+  if (!MODULE) return;
+  const categories = [...new Set(MODULE.core_vocabulary.map(v => v.category))];
+  const container = document.getElementById('categoryPills');
+  let h = '<div class="pill active" onclick="filterVocab(\'all\',this)">All</div>';
+  categories.forEach(cat => {
+    const label = cat.charAt(0).toUpperCase() + cat.slice(1);
+    h += '<div class="pill" onclick="filterVocab(\'' + cat + '\',this)">' + label + '</div>';
+  });
+  container.innerHTML = h;
+}
+
+function filterVocab(category, el) {
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  buildVocabList(category);
+}
+
+function buildVocabList(category) {
+  if (!MODULE) return;
+  category = category || 'all';
+  const container = document.getElementById('vocabList');
+  const items = category === 'all'
+    ? MODULE.core_vocabulary
+    : MODULE.core_vocabulary.filter(v => v.category === category);
+  container.innerHTML = items.map(v => {
+    const safeEs = v.spanish.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    return '<div class="vocab-card" onclick="this.classList.toggle(\'expanded\')">' +
+      '<div class="vc-main">' +
+        '<div class="en">' + v.english + '</div>' +
+        '<div class="es">' + v.spanish + '</div>' +
+        '<div class="phonetic">\ud83d\udd08 ' + v.phonetic + '</div>' +
+        (v.note ? '<div class="note">' + v.note + '</div>' : '') +
+        '<span class="category-tag tag-' + v.category + '">' + v.category + '</span>' +
+      '</div>' +
+      '<button class="speak-pill" onclick="event.stopPropagation();speak(\'' + safeEs + '\')" title="Listen">\ud83d\udd0a Listen</button>' +
+    '</div>';
+  }).join('');
+}
+
+// \u2500\u2500 Phrases \u2500\u2500
+const PHRASE_CAT_META = {
+  'greetings_and_basics': { icon: '\ud83d\udc4b', name: 'Greetings & Basics' },
+  'pre_milking_routine': { icon: '\ud83e\udd5b', name: 'Pre-Milking Routine' },
+  'attaching_units': { icon: '\ud83d\udd27', name: 'Attaching Units' },
+  'post_milking': { icon: '\u2705', name: 'Post-Milking' },
+  'herd_health': { icon: '\ud83e\ude7a', name: 'Herd Health & Calf Care' },
+  'feed_and_nutrition': { icon: '\ud83c\udf3d', name: 'Feed & Nutrition' },
+  'manure_and_bedding': { icon: '\ud83e\uddfc', name: 'Manure & Bedding' },
+  'equipment_and_machinery': { icon: '\ud83d\ude9c', name: 'Equipment & Machinery' },
+  'scheduling_and_pay': { icon: '\ud83d\udcc5', name: 'Scheduling & Pay' },
+  'corrective_feedback': { icon: '\ud83d\udcdd', name: 'Corrective Feedback' },
+  'positive_feedback': { icon: '\u2b50', name: 'Positive Feedback' },
+  'emergency_and_safety': { icon: '\ud83d\udea8', name: 'Emergency & Safety' },
+  'reproductive_management': { icon: '\ud83d\udc04', name: 'Reproductive Management' },
+  'specialty_crops': { icon: '\ud83c\udf31', name: 'Specialty Crops' },
+};
+
+function buildPhraseCategoryMenu() {
+  if (!MODULE) return;
+  const container = document.getElementById('phraseCatList');
+  let h = '';
+  Object.entries(MODULE.essential_phrases).forEach(function(entry) {
+    const key = entry[0], phrases = entry[1];
+    const meta = PHRASE_CAT_META[key] || { icon: '\ud83d\udcac', name: key };
+    h += '<div class="phrase-cat-btn" onclick="showPhraseCategory(\'' + key + '\')">' +
+      '<span class="cat-icon">' + meta.icon + '</span>' +
+      '<div class="cat-info"><div class="cat-name">' + meta.name + '</div>' +
+      '<div class="cat-count">' + phrases.length + ' phrases</div></div>' +
+      '<span class="arrow">\u203a</span></div>';
+  });
+  container.innerHTML = h;
+}
+
+function showPhraseCategory(catKey) {
+  if (!MODULE) return;
+  const phrases = MODULE.essential_phrases[catKey];
+  const meta = PHRASE_CAT_META[catKey] || { name: catKey };
+  document.getElementById('phraseSectionTitle').textContent = meta.name;
+  document.getElementById('headerSubtitle').textContent = meta.name;
+  const isSafety = catKey === 'emergency_and_safety';
+  const isProblem = catKey === 'herd_health';
+  const container = document.getElementById('phraseList');
+  container.innerHTML = phrases.map(function(p) {
+    const safeEs = p.spanish.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    return '<div class="phrase-card ' + (isSafety?'safety':'') + ' ' + (isProblem?'problem':'') + '">' +
+      '<div class="pc-row">' +
+        '<div class="pc-text" onclick="this.parentElement.parentElement.classList.toggle(\'expanded\')">' +
+          '<div class="en">' + p.english + '</div>' +
+          '<div class="es">' + p.spanish + '</div>' +
+          '<div class="phonetic">\ud83d\udd08 ' + p.phonetic + '</div>' +
+          (p.context ? '<div class="context">' + p.context + '</div>' : '') +
+        '</div>' +
+        '<button class="speak-pill" onclick="event.stopPropagation();speak(\'' + safeEs + '\')" title="Listen">\ud83d\udd0a Listen</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+  navigateTo('phrases');
+}
+
+// \u2500\u2500 Dialogues \u2500\u2500
+function buildDialoguePickList() {
+  if (!MODULE) return;
+  const container = document.getElementById('dialoguePickList');
+  container.innerHTML = MODULE.dialogues.map(function(d, i) {
+    return '<div class="dialogue-pick-card" onclick="startDialogue(' + i + ')">' +
+      '<h3>' + d.title_en + '</h3>' +
+      '<div class="context-text">' + d.context + '</div>' +
+      '<div class="line-count">' + d.lines.length + ' lines</div></div>';
+  }).join('');
+}
+
+function startDialogue(idx) {
+  currentDialogueIdx = idx;
+  currentDialogueLines = MODULE.dialogues[idx].lines;
+  visibleLines = 1;
+  const d = MODULE.dialogues[idx];
+  document.getElementById('dialogueHeader').innerHTML =
+    '<h2>' + d.title_en + '</h2><p>' + d.context + '</p>';
+  renderDialogueLines();
+  navigateTo('dialogue');
+}
+
+function renderDialogueLines() {
+  const container = document.getElementById('dialogueLines');
+  const lines = currentDialogueLines.slice(0, visibleLines);
+  container.innerHTML = lines.map(function(l) {
+    const safeEs = l.spanish.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    const avatar = l.speaker === 'manager' ? '\ud83d\udc68\u200d\ud83c\udf3e' : '\ud83d\udc77';
+    return '<div class="dialogue-line ' + l.speaker + '">' +
+      '<div class="avatar">' + avatar + '</div>' +
+      '<div class="bubble">' +
+        '<div class="speaker-label">' + (l.speaker === 'manager' ? 'Manager' : 'Worker') + '</div>' +
+        '<div class="en">' + l.english + '</div>' +
+        '<div class="es">' + l.spanish + '</div>' +
+        '<div class="phonetic">\ud83d\udd08 ' + l.phonetic + '</div>' +
+        '<button class="speak-pill" style="margin-top:6px" onclick="event.stopPropagation();speak(\'' + safeEs + '\')" title="Listen">\ud83d\udd0a Listen</button>' +
+      '</div></div>';
+  }).join('');
+  const controls = document.getElementById('dialogueControls');
+  controls.querySelector('.btn-next').textContent =
+    visibleLines >= currentDialogueLines.length ? 'Done' : 'Next \u2192';
+  const lastLine = container.lastElementChild;
+  if (lastLine) lastLine.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function dialogueNext() {
+  if (visibleLines >= currentDialogueLines.length) { goBack(); return; }
+  visibleLines++;
+  renderDialogueLines();
+}
+function dialoguePrev() {
+  if (visibleLines > 1) { visibleLines--; renderDialogueLines(); }
+}
+
+// \u2500\u2500 Training Scripts \u2500\u2500
+function buildTrainingPickList() {
+  if (!MODULE) return;
+  const container = document.getElementById('trainingPickList');
+  container.innerHTML = MODULE.training_scripts.map(function(t, i) {
+    return '<div class="training-pick-card" onclick="startTraining(' + i + ')">' +
+      '<h3>' + t.title_en + '</h3>' +
+      '<div class="context-text">' + t.desc + '</div>' +
+      '<div class="step-count">' + t.steps.length + ' steps</div></div>';
+  }).join('');
+}
+
+function startTraining(idx) {
+  currentTrainingIdx = idx;
+  const t = MODULE.training_scripts[idx];
+  document.getElementById('trainingTitle').textContent = t.title_en;
+  document.getElementById('trainingDesc').textContent = t.desc;
+  document.getElementById('headerSubtitle').textContent = t.title_en;
+  const container = document.getElementById('trainingSteps');
+  container.innerHTML = t.steps.map(function(s) {
+    const safeEs = s.spanish.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    return '<div class="training-step">' +
+      '<div class="step-number">' + s.step + '</div>' +
+      '<div class="en">' + s.english + '</div>' +
+      '<div class="es">' + s.spanish + '</div>' +
+      '<button class="speak-pill" style="margin-top:8px" onclick="event.stopPropagation();speak(\'' + safeEs + '\')" title="Listen">\ud83d\udd0a Listen</button>' +
+      '<div class="visual-aid">\ud83d\udca1 ' + s.visual_aid + '</div>' +
+    '</div>';
+  }).join('');
+  navigateTo('training');
+}
+
+// \u2500\u2500 Cultural Notes \u2500\u2500
+function buildCultureCards() {
+  if (!MODULE) return;
+  const container = document.getElementById('cultureList');
+  container.innerHTML = MODULE.cultural_notes.map(function(c) {
+    return '<div class="culture-card"><h3>' + c.topic + '</h3><p>' + c.note + '</p></div>';
+  }).join('');
+}
+
+// \u2500\u2500 Quiz \u2500\u2500
+function initQuiz() {
+  if (!MODULE) return;
+  quizQuestions = [...MODULE.quiz];
+  currentQuizIdx = 0;
+  quizAnswers = new Array(quizQuestions.length).fill(null);
+  selectedOptionIdx = null;
+  renderQuizProgress();
+  renderQuizQuestion();
+}
+
+function renderQuizProgress() {
+  const container = document.getElementById('quizProgress');
+  container.innerHTML = quizQuestions.map(function(_, i) {
+    let cls = 'quiz-dot';
+    if (i === currentQuizIdx) cls += ' current';
+    else if (quizAnswers[i] === true) cls += ' correct';
+    else if (quizAnswers[i] === false) cls += ' incorrect';
+    return '<div class="' + cls + '"></div>';
+  }).join('');
+}
+
+function renderQuizQuestion() {
+  const container = document.getElementById('quizContent');
+  if (currentQuizIdx >= quizQuestions.length) { showQuizScore(); return; }
+  const q = quizQuestions[currentQuizIdx];
+  selectedOptionIdx = null;
+  const typeLabels = {
+    'translate_to_spanish':'Translate to Spanish','translate_to_english':'Translate to English',
+    'fill_in_blank':'Fill in the Blank','scenario':'Scenario',
+    'multiple_choice':'Multiple Choice','sequence':'Put in Order'
+  };
+  let inputHtml = '';
+  switch (q.type) {
+    case 'translate_to_spanish':
+    case 'translate_to_english':
+    case 'fill_in_blank':
+    case 'scenario':
+      inputHtml = '<input type="text" class="quiz-input" id="quizInput" placeholder="Type your answer..." onkeydown="if(event.key===\'Enter\')checkAnswer()">';
+      break;
+    case 'multiple_choice':
+      inputHtml = '<div class="quiz-options">' +
+        q.options.map(function(opt, i) {
+          return '<div class="quiz-option" onclick="selectOption(' + i + ',this)">' + opt + '</div>';
+        }).join('') + '</div>';
+      break;
+    case 'sequence':
+      inputHtml = '<div class="quiz-sequence-items" id="seqItems">' +
+        q.options.map(function(opt, i) {
+          return '<div class="quiz-seq-item" draggable="true" data-idx="' + i + '" onclick="bumpSequenceItem(this)">' +
+            '<span class="seq-num">' + (i+1) + '</span><span>' + opt + '</span></div>';
+        }).join('') + '</div><p style="font-size:11px;color:var(--text-light);margin-top:8px;text-align:center;">Tap items to reorder them</p>';
+      break;
+  }
+  container.innerHTML = '<div class="quiz-card">' +
+    '<div class="quiz-type">' + (typeLabels[q.type] || q.type) + '</div>' +
+    '<div class="quiz-prompt">' + q.prompt + '</div>' +
+    '<div class="quiz-hint" id="quizHint">' + (q.hint || '') + '</div>' +
+    inputHtml + '</div>' +
+    '<div class="quiz-feedback" id="quizFeedback"></div>' +
+    '<div class="quiz-actions">' +
+      '<button class="btn btn-hint" onclick="showHint()">Hint</button>' +
+      '<button class="btn btn-primary" onclick="checkAnswer()">Check</button>' +
+    '</div>';
+}
+
+function selectOption(idx, el) {
+  document.querySelectorAll('.quiz-option').forEach(function(o) { o.classList.remove('selected'); });
+  el.classList.add('selected');
+  selectedOptionIdx = idx;
+}
+
+function bumpSequenceItem(el) {
+  const parent = el.parentElement;
+  const prev = el.previousElementSibling;
+  if (prev) {
+    parent.insertBefore(el, prev);
+    updateSeqNums();
+  }
+}
+
+function updateSeqNums() {
+  const items = document.querySelectorAll('.quiz-seq-item');
+  items.forEach(function(item, i) {
+    item.querySelector('.seq-num').textContent = i + 1;
+  });
+}
+
+function showHint() {
+  const hint = document.getElementById('quizHint');
+  if (hint) hint.classList.add('visible');
+}
+
+function checkAnswer() {
+  const q = quizQuestions[currentQuizIdx];
+  const feedback = document.getElementById('quizFeedback');
+  let correct = false;
+  switch (q.type) {
+    case 'multiple_choice':
+      if (selectedOptionIdx === null) return;
+      correct = selectedOptionIdx === q.correct;
+      document.querySelectorAll('.quiz-option').forEach(function(o, i) {
+        if (i === q.correct) o.classList.add('correct');
+        else if (i === selectedOptionIdx && !correct) o.classList.add('incorrect');
+      });
+      break;
+    case 'translate_to_spanish':
+    case 'translate_to_english':
+    case 'fill_in_blank':
+    case 'scenario':
+      const input = document.getElementById('quizInput');
+      if (!input || !input.value.trim()) return;
+      const userAnswer = input.value.trim().toLowerCase();
+      correct = q.accept ? q.accept.some(function(a) { return userAnswer.includes(a.toLowerCase()); }) : userAnswer === q.answer.toLowerCase();
+      break;
+    case 'sequence':
+      const items = document.querySelectorAll('.quiz-seq-item');
+      const order = Array.from(items).map(function(el) { return parseInt(el.dataset.idx); });
+      correct = JSON.stringify(order) === JSON.stringify(q.correct);
+      break;
+  }
+  quizAnswers[currentQuizIdx] = correct;
+  feedback.className = 'quiz-feedback visible ' + (correct ? 'correct' : 'incorrect');
+  feedback.textContent = correct ? '\u2705 Correct! Well done.' : '\u274c Not quite. The answer is: ' + (q.answer || q.options?.[q.correct] || '');
+  renderQuizProgress();
+  setTimeout(function() {
+    currentQuizIdx++;
+    renderQuizProgress();
+    renderQuizQuestion();
+  }, correct ? 1500 : 3000);
+}
+
+function showQuizScore() {
+  const total = quizQuestions.length;
+  const correct = quizAnswers.filter(function(a) { return a === true; }).length;
+  const pct = Math.round((correct / total) * 100);
+  const color = pct >= 80 ? '#27ae60' : pct >= 60 ? '#e67e22' : '#c0392b';
+  const container = document.getElementById('quizContent');
+  container.innerHTML = '<div class="quiz-score">' +
+    '<div class="score-circle" style="background:' + color + '22;color:' + color + '">' +
+      correct + '/' + total +
+      '<div class="score-label">' + pct + '%</div>' +
+    '</div>' +
+    '<h2 style="margin-bottom:8px">' + (pct >= 80 ? 'Excellent!' : pct >= 60 ? 'Good effort!' : 'Keep practicing!') + '</h2>' +
+    '<p style="color:var(--text-mid);font-size:14px;margin-bottom:20px">You got ' + correct + ' out of ' + total + ' correct.</p>' +
+    '<button class="btn btn-primary" onclick="initQuiz()">Try Again</button>' +
+  '</div>';
+}
+
+// \u2500\u2500 Search \u2500\u2500
+function toggleSearch() {
+  const bar = document.getElementById('searchBar');
+  bar.classList.toggle('active');
+  if (bar.classList.contains('active')) {
+    document.getElementById('searchInput').focus();
+  } else {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('searchResults').classList.remove('active');
+    const screen = document.getElementById('screen-' + currentScreen);
+    if (screen) screen.classList.add('active');
+  }
+}
+
+function handleSearch(query) {
+  const resultsDiv = document.getElementById('searchResults');
+  if (query.length < 2) {
+    resultsDiv.classList.remove('active');
+    const screen = document.getElementById('screen-' + currentScreen);
+    if (screen) screen.classList.add('active');
+    return;
+  }
+  document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+  resultsDiv.classList.add('active');
+  const q = query.toLowerCase();
+  const results = [];
+  MODULE.core_vocabulary.forEach(function(v) {
+    if (v.english.toLowerCase().includes(q) || v.spanish.toLowerCase().includes(q)) {
+      results.push({ type: 'Vocabulary - ' + v.category, en: v.english, es: v.spanish, phonetic: v.phonetic, extra: v.note || '' });
+    }
+  });
+  Object.entries(MODULE.essential_phrases).forEach(function(entry) {
+    const cat = entry[0], phrases = entry[1];
+    phrases.forEach(function(p) {
+      if (p.english.toLowerCase().includes(q) || p.spanish.toLowerCase().includes(q)) {
+        const meta = PHRASE_CAT_META[cat] || { name: cat };
+        results.push({ type: 'Phrase - ' + meta.name, en: p.english, es: p.spanish, phonetic: p.phonetic, extra: p.context || '' });
+      }
+    });
+  });
+  MODULE.dialogues.forEach(function(d) {
+    d.lines.forEach(function(l) {
+      if (l.english.toLowerCase().includes(q) || l.spanish.toLowerCase().includes(q)) {
+        results.push({ type: 'Dialogue - ' + d.title_en, en: l.english, es: l.spanish, phonetic: l.phonetic, extra: (l.speaker === 'manager' ? 'Manager' : 'Worker') + ' says' });
+      }
+    });
+  });
+  resultsDiv.innerHTML = '<div class="result-count">' + results.length + ' result' + (results.length !== 1 ? 's' : '') + ' for "' + query + '"</div>' +
+    results.map(function(r) {
+      const safeEs = r.es.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      return '<div class="phrase-card" onclick="this.classList.toggle(\'expanded\')">' +
+        '<div style="font-size:10px;font-weight:700;color:var(--green-mid);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">' + r.type + '</div>' +
+        '<div class="pc-row"><div class="pc-text">' +
+          '<div class="en">' + highlightMatch(r.en, query) + '</div>' +
+          '<div class="es">' + highlightMatch(r.es, query) + '</div>' +
+          '<div class="phonetic">\ud83d\udd08 ' + r.phonetic + '</div>' +
+          (r.extra ? '<div class="context">' + r.extra + '</div>' : '') +
+        '</div>' +
+        '<button class="speak-pill" onclick="event.stopPropagation();speak(\'' + safeEs + '\')" title="Listen">\ud83d\udd0a Listen</button>' +
+        '</div></div>';
+    }).join('');
+}
+
+function highlightMatch(text, query) {
+  const regex = new RegExp('(' + query.replace(/[.*+?^${}()|[\]\\]/g, '\\\$&') + ')', 'gi');
+  return text.replace(regex, '<mark style="background:#fef08a;padding:0 2px;border-radius:2px;">\$1</mark>');
+}
+
+// \u2500\u2500 Init \u2500\u2500
+loadModule();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(function() {});
+}
+
+</script>
+</body>
+</html>
